@@ -1,0 +1,20 @@
+@startuml
+title Comunicación · CU-01.2 · Consultar actividades y seguimiento (Docente)
+left to right direction
+actor "Docente" as D
+object ":ModuloActividades" as V
+object ":ControladorActividades" as C
+object ":AmbitoAcademico" as A
+object ":IRepositorioActividades" as R
+object ":IRepositorioCatalogo" as K
+D -- V : 1 → consulta actividades\n7 → consulta detalle del seguimiento
+C -- V : 2 ← ObtenerActividadesAsync(idGrupo)\n8 ← ObtenerSeguimientoAsync(idActividad)
+C -- C : 3 ⟳ ObtenerGruposAsync()\n9 ⟳ ExigirActividadPropiaAsync(idActividad)
+A -- C : 4 ← ObtenerGruposAsync()
+C -- R : 5 → ObtenerPorGruposAsync(idsGrupos)\n6 → ObtenerSeguimientosAsync(idActividad)\n11 → ObtenerSeguimientosAsync(idActividad)
+C -- K : 10 → ObtenerEstudiantesAsync()
+legend bottom
+La numeración indica orden de lectura y las flechas, sentido sobre cada enlace.
+Los mensajes en ramas alternativas se leen según las guardas de CU01_Secuencia_ConsultaDocente.
+endlegend
+@enduml

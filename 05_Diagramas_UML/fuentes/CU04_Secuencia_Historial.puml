@@ -1,0 +1,27 @@
+@startuml
+title CU-04.2 · Consultar el historial de hábitos (Estudiante)
+actor "Estudiante" as E
+participant ":ModuloHabitos\n<<boundary>>" as V
+participant ":ControladorHabitos\n<<control>>" as C
+participant ":SesionDemostracion\n<<entity>>" as S
+participant ":IRepositorioHabitos\n<<contrato>>" as R
+participant ":IRepositorioCatalogo\n<<contrato>>" as K
+E -> V : abre Hábitos
+V -> C : ObtenerHistorialAsync()
+C -> S : IdEstudianteActual
+S --> C : idEstudiante
+C -> R : ObtenerPorEstudianteAsync(idEstudiante)
+R --> C : hábitos propios
+C -> K : ObtenerMateriasAsync()
+K --> C : materias
+loop [por cada materia presente]
+C -> K : ObtenerActividadesEstudioAsync(idMateria)
+K --> C : actividades
+end
+C --> V : IReadOnlyList<FilaHabito>
+alt [existen sesiones]
+V -> E : historial cronológico descendente
+else [historial vacío]
+V -> E : estado vacío
+end
+@enduml

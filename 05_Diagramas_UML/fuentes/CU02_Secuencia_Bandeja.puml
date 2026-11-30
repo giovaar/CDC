@@ -1,0 +1,37 @@
+﻿@startuml
+title CU-02.2/02.3 · Consultar la bandeja y marcar un aviso como leído (Estudiante)
+autoactivate on
+actor "Estudiante" as P0
+participant ":ModuloNotificaciones\n<<Vista>>" as P1
+participant ":ControladorNotificaciones\n<<Controlador>>" as P2
+participant ":SesionDemostracion\n<<Modelo>>" as P3
+participant ":IRepositorioNotificaciones\n<<Persistencia (contrato)>>" as P4
+participant ":NotificacionDestinatario\n<<Modelo>>" as P5
+autoactivate off
+P1 -> P1 : CargarAsync()
+P1 -> P2 : ObtenerBandejaAsync()
+P2 -> P3 : IdEstudianteActual
+P3 --> P2 : idEstudiante
+P2 -> P4 : ObtenerBandejaAsync(idEstudiante)
+P4 --> P2 : asignaciones
+P2 --> P1 : FilaAviso[*]
+P0 -> P1 : selecciona aviso; clic «Marcar como leída»
+P1 -> P1 : MarcarLeidaAsync()
+P1 -> P2 : MarcarComoLeidaAsync(idAsignacion)
+P2 -> P4 : ObtenerAsignacionAsync(idAsignacion)
+P4 --> P2 : asignacion
+alt [aviso propio y disponible]
+P2 -> P5 : MarcarComoLeida(ahora)
+P2 -> P4 : RegistrarLecturaAsync(asignacion)
+P2 --> P1 : ok
+P1 -> P0 : aviso con estado «Leída»
+else [ya leído]
+P2 -> P5 : MarcarComoLeida(ahora)
+P5 --> P2 : InvalidOperationException
+P2 --> P1 : InvalidOperationException
+P1 -> P0 : advertencia
+else [aviso de otro estudiante]
+P2 --> P1 : UnauthorizedAccessException
+P1 -> P0 : «Acceso denegado…»
+end
+@enduml

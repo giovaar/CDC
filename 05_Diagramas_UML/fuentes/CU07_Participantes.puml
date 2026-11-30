@@ -1,0 +1,18 @@
+﻿@startuml
+title CU-07 · Clases participantes (análisis)
+skinparam classAttributeIconSize 0
+class ModuloCalendario <<boundary>> {
+}
+class ControladorCalendario <<control>> {
+}
+class EventoCalendario <<record>> {
+}
+interface IRepositorioActividades {
+}
+class ActividadAcademica <<entity>> {
+}
+ModuloCalendario ..> ControladorCalendario : <<call>>
+ControladorCalendario ..> EventoCalendario : <<create>>
+ControladorCalendario --> "1" IRepositorioActividades : lee entregas de
+IRepositorioActividades ..> ActividadAcademica : <<use>>
+@enduml

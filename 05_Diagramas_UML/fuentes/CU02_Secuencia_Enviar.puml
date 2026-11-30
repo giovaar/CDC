@@ -1,0 +1,36 @@
+﻿@startuml
+title CU-02.1 · Enviar un aviso académico (Docente)
+autoactivate on
+actor "Docente" as P0
+participant ":ModuloNotificaciones\n<<Vista>>" as P1
+participant ":FrmNuevoAviso\n<<Vista>>" as P2
+participant ":ControladorNotificaciones\n<<Controlador>>" as P3
+participant ":SesionDemostracion\n<<Modelo>>" as P4
+participant ":Notificacion\n<<Modelo>>" as P5
+participant ":IRepositorioNotificaciones\n<<Persistencia (contrato)>>" as P6
+autoactivate off
+P0 -> P1 : clic «+ Nuevo aviso»
+P1 -> P1 : AbrirNuevoAvisoAsync()
+P1 -> P3 : ObtenerDestinatariosAsync()
+P3 --> P1 : estudiantes de su ámbito
+P1 -> P2 : «create» FrmNuevoAviso(destinatarios, ambito, enviar)
+P0 -> P2 : título, tipo, mensaje, destinatarios; «Enviar aviso»
+P2 -> P1 : enviar(titulo, mensaje, tipo, ids)
+P1 -> P3 : EnviarAsync(titulo, mensaje, tipo, idsEstudiantes)
+P3 -> P4 : ExigirRol(Docente)
+P3 -> P3 : ObtenerDestinatariosAsync()
+alt [destinatarios de sus grupos y datos válidos]
+P3 -> P5 : «create» Notificacion(idEmisor, titulo, mensaje, tipo, ahora)
+P3 -> P6 : RegistrarEnvioAsync(notificacion, idsEstudiantes, ahora)
+P6 --> P3 : idNotificacion
+P3 --> P1 : idNotificacion
+P1 -> P1 : CargarAsync()
+P1 -> P0 : «Aviso #id enviado a n estudiante(s)»
+else [sin destinatarios, título o mensaje inválido]
+P3 --> P1 : ArgumentException
+P1 -> P0 : advertencia
+else [destinatario fuera de sus grupos]
+P3 --> P1 : UnauthorizedAccessException
+P1 -> P0 : «Acceso denegado…»
+end
+@enduml

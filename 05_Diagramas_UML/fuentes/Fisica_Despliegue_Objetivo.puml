@@ -1,0 +1,11 @@
+﻿@startuml
+title Vista física · Despliegue objetivo con Azure SQL (pendiente de migración y autorización)
+' Fuente editable equivalente (la imagen PNG la genera CDC.Documentacion).
+node "PC del usuario" as pc
+artifact "CDC.exe" as exe
+artifact "Credenciales locales de demostración" as acceso
+node "Azure SQL Database (servidor del equipo)" as az
+artifact "CDC_DB" as db
+exe -- acceso : integración pendiente
+exe -- db : TDS 1433 · TLS obligatorio (objetivo, no integrado)
+@enduml

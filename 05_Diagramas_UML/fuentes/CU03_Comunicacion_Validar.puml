@@ -1,0 +1,24 @@
+@startuml
+title Comunicación · CU-03.1 · Validar una respuesta de evaluación (Docente)
+left to right direction
+actor "Docente" as P0
+object ":ModuloValidacion" as P1
+object ":ControladorEvaluaciones" as P2
+object ":SesionDemostracion" as P3
+object ":IRepositorioEvaluaciones" as P4
+object ":Calificacion" as P5
+object ":Respuesta" as P6
+object ":Evaluacion" as P7
+P0 -- P1 : 1 → abre Validación\n5 → revisa respuesta y criterio; estado, nota, observación\n15 ← «La validación se registró…»\n16 ← acceso denegado\n18 ← advertencia\n20 ← «Utilice Modificar validación»
+P1 -- P2 : 2 → ObtenerEvaluacionesAsync()\n4 → ObtenerRespuestasAsync(idEvaluacion)\n7 → ValidarAsync(idRespuesta, estadoFinal, nota, observacion, modificar)
+P2 -- P4 : 3 → ObtenerPorDocenteAsync(idDocente)\n9 → ObtenerRespuestaAsync(idRespuesta)\n10 → ObtenerAsync(idEvaluacion)\n14 → GuardarValidacionAsync(respuesta)
+P1 -- P1 : 6 ⟳ GuardarAsync(modificar)
+P2 -- P3 : 8 → ExigirRol(Docente)
+P2 -- P7 : 11 → EstaAsignadaA(idUsuarioDocente)
+P2 -- P5 : 12 → «create» Calificacion(nota, observacion, ahora)\n17 → «create» Calificacion(nota, observacion, ahora)
+P2 -- P6 : 13 → RegistrarValidacion(estadoFinal, calificacion, modificar)\n19 → RegistrarValidacion(estadoFinal, calificacion, false)
+legend bottom
+La numeración indica orden de lectura y las flechas, sentido sobre cada enlace.
+Los mensajes en ramas alternativas se leen según las guardas de CU03_Secuencia_Validar.
+endlegend
+@enduml

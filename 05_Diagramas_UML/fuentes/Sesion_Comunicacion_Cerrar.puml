@@ -1,0 +1,17 @@
+@startuml
+title Comunicación · Cierre de sesión
+left to right direction
+actor "Estudiante / Docente" as A
+object ":FrmPrincipal" as V
+object ":ControladorSesion" as C
+object ":SesionDemostracion" as S
+object ":FrmInicioSesion" as I
+A -- V : 1 → clic «Cerrar sesión»
+V -- C : 2 → CerrarAsync()\n6 ← Task completada
+C -- C : 3 ⟳ operaciones.WaitAsync
+C -- S : 4 → Cerrar()
+S -- S : 5 ⟳ limpia usuario y perfil\n5.1 ⟳ publica Cambio
+V -- V : 7 ⟳ VolverAlAcceso = true\n8 ⟳ Close()
+V -- I : 9 → vuelve al acceso
+I -- A : 10 ← formulario disponible
+@enduml

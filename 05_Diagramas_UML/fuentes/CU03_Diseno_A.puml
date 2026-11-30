@@ -1,0 +1,35 @@
+﻿@startuml
+title CU-03 · Clases de diseño (a) Vista y Controlador
+skinparam classAttributeIconSize 0
+class ModuloValidacion <<boundary>> {
+  - app : ContenedorAplicacion
+  - cargando : bool
+  - components : IContainer
+  - tablaRespuestasColEstudiante : DataGridViewTextBoxColumn
+  - tablaRespuestasColEstado : DataGridViewTextBoxColumn
+  - tablaRespuestasColNota : DataGridViewTextBoxColumn
+  - tablaRespuestasColEnviada : DataGridViewTextBoxColumn
+  - (31 controles de interfaz omitidos)
+  + <<create>> ModuloValidacion(app : ContenedorAplicacion)
+  + CargarAsync() : Task
+}
+class ControladorEvaluaciones <<control>> {
+  - repositorio : IRepositorioEvaluaciones
+  - sesion : SesionDemostracion
+  - reloj : TimeProvider
+  + <<create>> ControladorEvaluaciones(repositorio : IRepositorioEvaluaciones, sesion : SesionDemostracion, reloj : TimeProvider)
+  + ObtenerEvaluacionesAsync() : Task<IReadOnlyList<Evaluacion>>
+  + ObtenerRespuestasAsync(idEvaluacion : int) : Task<IReadOnlyList<Respuesta>>
+  + ValidarAsync(idRespuesta : int, estadoFinal : EstadoRespuesta, nota : decimal, observacion : string, modificar : bool) : Task
+}
+interface IRepositorioEvaluaciones {
+  + ObtenerPorDocenteAsync(idDocente : int) : Task<IReadOnlyList<Evaluacion>>
+  + ObtenerAsync(idEvaluacion : int) : Task<Evaluacion>
+  + ObtenerRespuestasAsync(idEvaluacion : int) : Task<IReadOnlyList<Respuesta>>
+  + ObtenerRespuestaAsync(idRespuesta : int) : Task<Respuesta>
+  + ObtenerRespuestasEstudianteAsync(idEstudiante : int) : Task<IReadOnlyList<Respuesta>>
+  + GuardarValidacionAsync(respuesta : Respuesta) : Task
+}
+ModuloValidacion ..> ControladorEvaluaciones : <<call>>
+ControladorEvaluaciones --> "1" IRepositorioEvaluaciones : persiste mediante
+@enduml

@@ -1,0 +1,48 @@
+﻿@startuml
+title CU-01 · Clases de diseño (b) Controlador, Modelo y Persistencia
+skinparam classAttributeIconSize 0
+class AmbitoAcademico {
+}
+class ControladorActividades <<control>> {
+}
+interface IRepositorioActividades {
+  + ObtenerPorGruposAsync(idsGrupos : IReadOnlyCollection<int>) : Task<IReadOnlyList<ActividadAcademica>>
+  + ObtenerAsync(idActividad : int) : Task<ActividadAcademica>
+  + RegistrarAsync(actividad : ActividadAcademica, idsEstudiantes : IReadOnlyCollection<int>) : Task<int>
+  + ActualizarAsync(actividad : ActividadAcademica) : Task
+  + ObtenerSeguimientosAsync(idActividad : int) : Task<IReadOnlyList<SeguimientoActividad>>
+  + ObtenerSeguimientosEstudianteAsync(idEstudiante : int) : Task<IReadOnlyList<SeguimientoActividad>>
+  + ActualizarSeguimientoAsync(seguimiento : SeguimientoActividad) : Task
+}
+class Grupo <<entity>> {
+}
+class ActividadAcademica <<entity>> {
+  - idActividad : int
+  - idGrupo : int
+  - idDocente : int
+  - titulo : string
+  - descripcion : string
+  - tipo : TipoActividad
+  - fechaEntrega : DateTime
+  - fechaPublicacion : DateTime
+  - fechaActualizacion : DateTime
+  + <<create>> ActividadAcademica(idGrupo : int, idDocente : int, titulo : string, descripcion : string, tipo : TipoActividad, fechaEntrega : DateTime, fechaPublicacion : DateTime)
+  + AsignarIdentificador(id : int) : void
+  + Actualizar(nuevoTitulo : string, nuevaDescripcion : string, nuevoTipo : TipoActividad, nuevaFechaEntrega : DateTime, ahora : DateTime) : void
+  + PerteneceA(idUsuarioDocente : int) : bool
+  + EstaVencida(ahora : DateTime) : bool
+}
+class SeguimientoActividad <<entity>> {
+  - idActividad : int
+  - idEstudiante : int
+  - estado : EstadoSeguimiento
+  - fechaActualizacion : DateTime
+  + <<create>> SeguimientoActividad(idActividad : int, idEstudiante : int, estado : EstadoSeguimiento, fecha : DateTime)
+  + CambiarEstado(nuevoEstado : EstadoSeguimiento, ahora : DateTime) : void
+}
+ControladorActividades --> "1" AmbitoAcademico : valida ámbito con
+ControladorActividades ..> ActividadAcademica : <<create>>
+SeguimientoActividad "*" --> "1" ActividadAcademica : registra avance de
+ControladorActividades --> "1" IRepositorioActividades : persiste mediante
+ActividadAcademica "*" --> "1" Grupo : se publica en
+@enduml

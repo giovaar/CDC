@@ -1,0 +1,21 @@
+﻿@startuml
+title CU-03 · Clases participantes (análisis)
+skinparam classAttributeIconSize 0
+class ModuloValidacion <<boundary>> {
+}
+class ControladorEvaluaciones <<control>> {
+}
+interface IRepositorioEvaluaciones {
+}
+class Calificacion <<entity>> {
+}
+class Respuesta <<entity>> {
+}
+class Evaluacion <<entity>> {
+}
+ModuloValidacion ..> ControladorEvaluaciones : <<call>>
+ControladorEvaluaciones --> "1" IRepositorioEvaluaciones : persiste mediante
+Respuesta "*" --> "1" Evaluacion : responde a
+Respuesta "1" --> "0..1" Calificacion : se califica con
+ControladorEvaluaciones ..> Calificacion : <<create>>
+@enduml

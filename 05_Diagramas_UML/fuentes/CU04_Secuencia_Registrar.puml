@@ -1,0 +1,42 @@
+﻿@startuml
+title CU-04.1 · Registrar una sesión de estudio (Estudiante)
+autoactivate on
+actor "Estudiante" as P0
+participant ":ModuloHabitos\n<<Vista>>" as P1
+participant ":ControladorHabitos\n<<Controlador>>" as P2
+participant ":SesionDemostracion\n<<Modelo>>" as P3
+participant ":IRepositorioCatalogo\n<<Persistencia (contrato)>>" as P4
+participant ":HabitoEstudio\n<<Modelo>>" as P5
+participant ":IRepositorioHabitos\n<<Persistencia (contrato)>>" as P6
+autoactivate off
+P0 -> P1 : cambia hora inicial o final
+P1 -> P2 : CalcularDuracion(inicio, fin)
+P2 --> P1 : minutos
+P0 -> P1 : completa materia, tema, modalidad; «Registrar sesión»
+P1 -> P1 : RegistrarAsync()
+P1 -> P2 : RegistrarAsync(idMateria, idActividad, fecha, inicio, fin, tema, modalidad)
+P2 -> P3 : IdEstudianteActual
+P3 --> P2 : idEstudiante
+P2 -> P2 : ObtenerMateriasAsync()
+P2 -> P4 : ObtenerActividadesEstudioAsync(idMateria)
+P4 --> P2 : actividades de la materia
+alt [datos válidos, sin duplicado ni solapamiento]
+P2 -> P5 : «create» HabitoEstudio(..., hoy)
+P2 -> P6 : ObtenerPorEstudianteAsync(idEstudiante)
+P6 --> P2 : sesiones existentes
+P2 -> P5 : EsMismaSesion(otro)
+P2 -> P5 : SeSolapaCon(otro)
+P2 -> P6 : RegistrarAsync(habito)
+P6 --> P2 : idHabito
+P2 --> P1 : idHabito
+P1 -> P0 : «Sesión #id registrada: 1 h 30 min»
+else [horario inválido, fecha futura o tema vacío]
+P2 -> P5 : «create» HabitoEstudio(...)
+P5 --> P2 : ArgumentException
+P2 --> P1 : ArgumentException
+P1 -> P0 : advertencia
+else [sesión duplicada o solapada]
+P2 --> P1 : InvalidOperationException
+P1 -> P0 : advertencia
+end
+@enduml

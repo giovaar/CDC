@@ -1,0 +1,60 @@
+﻿@startuml
+title CU-06 · Diagrama de clases de diseño
+skinparam classAttributeIconSize 0
+class ModuloMaterias <<boundary>> {
+  - app : ContenedorAplicacion
+  - components : IContainer
+  - tablaMateriasColCodigo : DataGridViewTextBoxColumn
+  - tablaMateriasColMateria : DataGridViewTextBoxColumn
+  - tablaMateriasColCreditos : DataGridViewTextBoxColumn
+  - tablaMateriasColGrupo : DataGridViewTextBoxColumn
+  - tablaMateriasColPeriodo : DataGridViewTextBoxColumn
+  - tablaMateriasColDocente : DataGridViewTextBoxColumn
+  - tablaMateriasColHorario : DataGridViewTextBoxColumn
+  - tablaMateriasColEstudiantes : DataGridViewTextBoxColumn
+  - (6 controles de interfaz omitidos)
+  + <<create>> ModuloMaterias(app : ContenedorAplicacion)
+  + CargarAsync() : Task
+}
+class ControladorMaterias <<control>> {
+  - ambito : AmbitoAcademico
+  - catalogo : IRepositorioCatalogo
+  + <<create>> ControladorMaterias(ambito : AmbitoAcademico, catalogo : IRepositorioCatalogo)
+  + ObtenerMateriasAsync() : Task<IReadOnlyList<FilaMateria>>
+}
+class FilaMateria <<record>> {
+  + Codigo : string
+  + Materia : string
+  + Creditos : int
+  + Grupo : string
+  + Periodo : string
+  + Docente : string
+  + Horario : string
+  + Estudiantes : int
+}
+class Grupo <<entity>> {
+  - idGrupo : int
+  - materia : Materia
+  - codigo : string
+  - periodo : string
+  - idDocente : int
+  - horario : string
+  - idsEstudiantes : FrozenSet<int>
+  + <<create>> Grupo(idGrupo : int, materia : Materia, codigo : string, periodo : string, idDocente : int, horario : string, idsEstudiantes : IEnumerable<int>)
+  + TieneMatriculado(idEstudiante : int) : bool
+  + EstaAsignadoA(idUsuarioDocente : int) : bool
+}
+class Materia <<entity>> {
+  - idMateria : int
+  - codigo : string
+  - nombre : string
+  - creditos : int
+  - activa : bool
+  + <<create>> Materia(idMateria : int, codigo : string, nombre : string, creditos : int, activa : bool)
+  + Desactivar() : void
+}
+ModuloMaterias ..> ControladorMaterias : <<call>>
+ControladorMaterias ..> FilaMateria : <<create>>
+ControladorMaterias ..> Grupo : <<read>>
+Grupo "*" --> "1" Materia : imparte
+@enduml

@@ -1,0 +1,32 @@
+﻿@startuml
+title Vista lógica · Contratos de persistencia y sus implementaciones (CDC.Datos)
+skinparam classAttributeIconSize 0
+interface IRepositorioNotificaciones {
+  + ObtenerBandejaAsync(idEstudiante : int) : Task<IReadOnlyList<NotificacionDestinatario>>
+  + ObtenerAsignacionAsync(idNotificacionDestinatario : int) : Task<NotificacionDestinatario>
+  + RegistrarLecturaAsync(asignacion : NotificacionDestinatario) : Task
+  + RegistrarEnvioAsync(notificacion : Notificacion, idsEstudiantes : IReadOnlyCollection<int>, ahora : DateTime) : Task<int>
+  + ObtenerEnviadasAsync(idEmisor : int) : Task<IReadOnlyList<ResumenEnvio>>
+}
+class RepositorioNotificacionesSql {
+}
+class RepositorioNotificacionesDemo {
+}
+class ConexionSql {
+  - cadena : string
+  - servidor : string
+  - baseDatos : string
+  + LocalDb(baseDatos : string) : ConexionSql
+  + DesdeVariableAzure() : ConexionSql
+  + Crear() : SqlConnection
+}
+class AlmacenDemostracion {
+}
+class ControladorNotificaciones <<control>> {
+}
+RepositorioNotificacionesSql ..|> IRepositorioNotificaciones
+RepositorioNotificacionesDemo ..|> IRepositorioNotificaciones
+RepositorioNotificacionesSql --> "1" ConexionSql : se conecta con
+RepositorioNotificacionesDemo --> "1" AlmacenDemostracion : lee y escribe en
+ControladorNotificaciones --> "1" IRepositorioNotificaciones : persiste mediante
+@enduml

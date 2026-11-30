@@ -1,0 +1,25 @@
+@startuml
+title Comunicación · CU-01.1 · Publicar actividad (Docente)
+left to right direction
+actor "Docente" as P0
+object ":ModuloActividades" as P1
+object ":FrmActividad" as P2
+object ":ControladorActividades" as P3
+object ":SesionDemostracion" as P4
+object ":AmbitoAcademico" as P5
+object ":ActividadAcademica" as P6
+object ":IRepositorioActividades" as P7
+P0 -- P1 : 1 → clic «+ Nueva actividad»\n12 ← «La actividad se publicó…»\n13 ← «Acceso denegado…»\n15 ← advertencia con el campo a corregir
+P1 -- P1 : 2 ⟳ AbrirEditorAsync(null)
+P1 -- P3 : 3 → ObtenerGruposAsync()\n7 → PublicarAsync(idGrupo, titulo, descripcion, tipo, fechaEntrega)
+P1 -- P2 : 4 → «create» FrmActividad(grupos, null, hoy, guardar)\n6 ← guardar(DatosActividad)
+P0 -- P2 : 5 → captura datos y clic «Publicar actividad»
+P3 -- P4 : 8 → ExigirRol(Docente)
+P3 -- P5 : 9 → ExigirGrupoAsync(idGrupo)
+P3 -- P6 : 10 → «create» ActividadAcademica(idGrupo, idDocente, titulo, ..., ahora)\n14 → «create» ActividadAcademica(...)
+P3 -- P7 : 11 → RegistrarAsync(actividad, idsEstudiantes)
+legend bottom
+La numeración indica orden de lectura y las flechas, sentido sobre cada enlace.
+Los mensajes en ramas alternativas se leen según las guardas de CU01_Secuencia_Publicar.
+endlegend
+@enduml

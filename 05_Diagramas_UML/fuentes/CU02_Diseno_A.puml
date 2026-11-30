@@ -1,0 +1,54 @@
+﻿@startuml
+title CU-02 · Clases de diseño (a) Vista y Controlador
+skinparam classAttributeIconSize 0
+class FrmNuevoAviso <<boundary>> {
+  - enviar : Func<string, string, TipoAviso, IReadOnlyCollection<int>, Task>
+  - components : IContainer
+  - (14 controles de interfaz omitidos)
+  + <<create>> FrmNuevoAviso()
+  + <<create>> FrmNuevoAviso(destinatarios : IReadOnlyList<Estudiante>, ambito : string, enviar : Func<string, string, TipoAviso, IReadOnlyCollection<int>, Task>)
+}
+class ModuloNotificaciones <<boundary>> {
+  - app : ContenedorAplicacion
+  - esEstudiante : bool
+  - bandeja : IReadOnlyList<FilaAviso>
+  - components : IContainer
+  - tablaEnviadosColFecha : DataGridViewTextBoxColumn
+  - tablaEnviadosColTipo : DataGridViewTextBoxColumn
+  - tablaEnviadosColTitulo : DataGridViewTextBoxColumn
+  - tablaEnviadosColDestinatarios : DataGridViewTextBoxColumn
+  - tablaEnviadosColLeidas : DataGridViewTextBoxColumn
+  - tablaBandejaColEstado : DataGridViewTextBoxColumn
+  - tablaBandejaColTipo : DataGridViewTextBoxColumn
+  - tablaBandejaColTitulo : DataGridViewTextBoxColumn
+  - tablaBandejaColFecha : DataGridViewTextBoxColumn
+  - (28 controles de interfaz omitidos)
+  + <<create>> ModuloNotificaciones(app : ContenedorAplicacion)
+  + CargarAsync() : Task
+}
+class AmbitoAcademico {
+}
+class ControladorNotificaciones <<control>> {
+  - ambito : AmbitoAcademico
+  - repositorio : IRepositorioNotificaciones
+  - catalogo : IRepositorioCatalogo
+  - reloj : TimeProvider
+  + <<create>> ControladorNotificaciones(ambito : AmbitoAcademico, repositorio : IRepositorioNotificaciones, catalogo : IRepositorioCatalogo, reloj : TimeProvider)
+  + ObtenerBandejaAsync() : Task<IReadOnlyList<FilaAviso>>
+  + MarcarComoLeidaAsync(idAsignacion : int) : Task
+  + ObtenerDestinatariosAsync() : Task<IReadOnlyList<Estudiante>>
+  + EnviarAsync(titulo : string, mensaje : string, tipo : TipoAviso, idsEstudiantes : IReadOnlyCollection<int>) : Task<int>
+  + ObtenerEnviadasAsync() : Task<IReadOnlyList<ResumenEnvio>>
+}
+interface IRepositorioNotificaciones {
+  + ObtenerBandejaAsync(idEstudiante : int) : Task<IReadOnlyList<NotificacionDestinatario>>
+  + ObtenerAsignacionAsync(idNotificacionDestinatario : int) : Task<NotificacionDestinatario>
+  + RegistrarLecturaAsync(asignacion : NotificacionDestinatario) : Task
+  + RegistrarEnvioAsync(notificacion : Notificacion, idsEstudiantes : IReadOnlyCollection<int>, ahora : DateTime) : Task<int>
+  + ObtenerEnviadasAsync(idEmisor : int) : Task<IReadOnlyList<ResumenEnvio>>
+}
+ModuloNotificaciones ..> FrmNuevoAviso : <<create>>
+ModuloNotificaciones ..> ControladorNotificaciones : <<call>>
+ControladorNotificaciones --> "1" AmbitoAcademico : valida ámbito con
+ControladorNotificaciones --> "1" IRepositorioNotificaciones : persiste mediante
+@enduml

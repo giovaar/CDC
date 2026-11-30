@@ -1,0 +1,39 @@
+﻿@startuml
+title CU-04 · Clases de diseño (a) Vista y Controlador
+skinparam classAttributeIconSize 0
+class ModuloHabitos <<boundary>> {
+  - app : ContenedorAplicacion
+  - components : IContainer
+  - tablaSesionesColFecha : DataGridViewTextBoxColumn
+  - tablaSesionesColHorario : DataGridViewTextBoxColumn
+  - tablaSesionesColMinutos : DataGridViewTextBoxColumn
+  - tablaSesionesColMateria : DataGridViewTextBoxColumn
+  - tablaSesionesColActividad : DataGridViewTextBoxColumn
+  - tablaSesionesColTema : DataGridViewTextBoxColumn
+  - tablaSesionesColModalidad : DataGridViewTextBoxColumn
+  - (32 controles de interfaz omitidos)
+  + <<create>> ModuloHabitos(app : ContenedorAplicacion)
+  + CargarAsync() : Task
+}
+interface IRepositorioCatalogo {
+}
+class ControladorHabitos <<control>> {
+  - ambito : AmbitoAcademico
+  - repositorio : IRepositorioHabitos
+  - catalogo : IRepositorioCatalogo
+  - reloj : TimeProvider
+  + <<create>> ControladorHabitos(ambito : AmbitoAcademico, repositorio : IRepositorioHabitos, catalogo : IRepositorioCatalogo, reloj : TimeProvider)
+  + CalcularDuracion(inicio : TimeSpan, fin : TimeSpan) : int
+  + ObtenerMateriasAsync() : Task<IReadOnlyList<Materia>>
+  + ObtenerActividadesAsync(idMateria : int) : Task<IReadOnlyList<ActividadEstudio>>
+  + RegistrarAsync(idMateria : int, idActividad : int?, fecha : DateTime, inicio : TimeSpan, fin : TimeSpan, tema : string, modalidad : string) : Task<int>
+  + ObtenerHistorialAsync() : Task<IReadOnlyList<FilaHabito>>
+}
+interface IRepositorioHabitos {
+  + ObtenerPorEstudianteAsync(idEstudiante : int) : Task<IReadOnlyList<HabitoEstudio>>
+  + RegistrarAsync(habito : HabitoEstudio) : Task<int>
+}
+ModuloHabitos ..> ControladorHabitos : <<call>>
+ControladorHabitos --> "1" IRepositorioHabitos : persiste mediante
+ControladorHabitos --> "1" IRepositorioCatalogo : consulta catálogos en
+@enduml

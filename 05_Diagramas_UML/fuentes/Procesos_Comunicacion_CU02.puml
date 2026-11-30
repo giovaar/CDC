@@ -1,0 +1,17 @@
+﻿@startuml
+title Vista de procesos · Diagrama de comunicación · CU-02.1 Enviar un aviso académico
+' Fuente editable equivalente (la imagen PNG la genera CDC.Documentacion).
+actor "Docente" as doc
+object ":FrmNuevoAviso" as frm
+object ":ModuloNotificaciones" as mod
+object ":ControladorNotificaciones" as ctl
+object ":SesionDemostracion" as ses
+object ":Notificacion" as not
+object ":IRepositorioNotificaciones" as rep
+doc --> frm : 1: completa y «Enviar aviso»
+frm --> mod : 2: enviar(titulo, mensaje, tipo, ids)
+mod --> ctl : 3: EnviarAsync(titulo, mensaje, tipo, ids)
+ctl --> ses : 3.1: ExigirRol(Docente)
+ctl --> not : 3.2: «create» Notificacion(...)
+ctl --> rep : 3.3: RegistrarEnvioAsync(notificacion, ids, ahora)
+@enduml

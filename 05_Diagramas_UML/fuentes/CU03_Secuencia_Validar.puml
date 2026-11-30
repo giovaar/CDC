@@ -1,0 +1,43 @@
+﻿@startuml
+title CU-03.1 · Validar una respuesta de evaluación (Docente)
+autoactivate on
+actor "Docente" as P0
+participant ":ModuloValidacion\n<<Vista>>" as P1
+participant ":ControladorEvaluaciones\n<<Controlador>>" as P2
+participant ":SesionDemostracion\n<<Modelo>>" as P3
+participant ":IRepositorioEvaluaciones\n<<Persistencia (contrato)>>" as P4
+participant ":Calificacion\n<<Modelo>>" as P5
+participant ":Respuesta\n<<Modelo>>" as P6
+autoactivate off
+P1 -> P2 : ObtenerEvaluacionesAsync()
+P2 -> P4 : ObtenerPorDocenteAsync(idDocente)
+P4 --> P2 : evaluaciones
+P2 --> P1 : evaluaciones
+P1 -> P2 : ObtenerRespuestasAsync(idEvaluacion)
+P2 --> P1 : respuestas
+P0 -> P1 : revisa respuesta y criterio; estado, nota, observación
+P1 -> P1 : GuardarAsync(modificar)
+P1 -> P2 : ValidarAsync(idRespuesta, estadoFinal, nota, observacion, modificar)
+P2 -> P3 : ExigirRol(Docente)
+P2 -> P4 : ObtenerRespuestaAsync(idRespuesta)
+P4 --> P2 : respuesta
+P2 -> P4 : ObtenerAsync(idEvaluacion)
+P4 --> P2 : evaluacion
+alt [evaluación propia y nota entre 0 y 100]
+P2 -> P5 : «create» Calificacion(nota, observacion, ahora)
+P2 -> P6 : RegistrarValidacion(estadoFinal, calificacion, modificar)
+P2 -> P4 : GuardarValidacionAsync(respuesta)
+P2 --> P1 : ok
+P1 -> P0 : «La validación se registró…»
+else [nota fuera de rango]
+P2 -> P5 : «create» Calificacion(nota, observacion, ahora)
+P5 --> P2 : ArgumentException
+P2 --> P1 : ArgumentException
+P1 -> P0 : advertencia
+else [ya calificada y no se eligió «Modificar»]
+P2 -> P6 : RegistrarValidacion(estadoFinal, calificacion, false)
+P6 --> P2 : InvalidOperationException
+P2 --> P1 : InvalidOperationException
+P1 -> P0 : «Utilice Modificar validación»
+end
+@enduml

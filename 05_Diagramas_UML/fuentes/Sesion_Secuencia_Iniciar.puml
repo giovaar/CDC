@@ -1,0 +1,30 @@
+@startuml
+title Sesión · Inicio de sesión por credenciales
+actor "Estudiante / Docente" as A
+participant ":FrmInicioSesion\n<<boundary>>" as V
+participant ":ControladorSesion\n<<control>>" as C
+participant ":IRepositorioAcceso\n<<contrato>>" as RA
+participant ":IRepositorioCatalogo\n<<contrato>>" as RC
+participant ":SesionDemostracion\n<<entity>>" as S
+A -> V : usuario o correo y clave
+V -> C : IniciarAsync(identificador, clave)
+C -> C : EsClaveValida(clave)
+C -> RA : ObtenerAsync(identificador)
+RA --> C : CredencialAcceso?
+alt [cuenta activa y contraseña válida]
+  C -> RC : ObtenerUsuarioAsync(cuenta.IdUsuario)
+  RC --> C : Usuario?
+  C -> RC : ObtenerEstudiantePorUsuarioAsync(cuenta.IdUsuario)
+  RC --> C : Estudiante?
+  C -> RA : ActualizarIntentosAsync(cuenta, 0, null)
+  RA --> C : true
+  C -> S : «internal» Establecer(usuario, perfil)
+  C --> V : true
+  V --> A : abre FrmPrincipal
+else [cuenta inexistente, bloqueada o clave inválida]
+  C -> RA : ActualizarIntentosAsync(cuenta, fallos, bloqueo)
+  RA --> C : true
+  C --> V : false
+  V --> A : mensaje genérico
+end
+@enduml

@@ -1,0 +1,175 @@
+﻿@startuml
+title Vista lógica · Modelo del dominio (CDC.Modelo)
+skinparam classAttributeIconSize 0
+class Usuario <<entity>> {
+  - idUsuario : int
+  - nombre : string
+  - correo : string
+  - rol : Rol
+  - activo : bool
+  + <<create>> Usuario(idUsuario : int, nombre : string, correo : string, rol : Rol, activo : bool)
+  + Desactivar() : void
+}
+class Estudiante <<entity>> {
+  - idEstudiante : int
+  - usuario : Usuario
+  - codigoEstudiante : string
+  - carrera : string
+  + <<create>> Estudiante(idEstudiante : int, usuario : Usuario, codigoEstudiante : string, carrera : string)
+}
+class SesionDemostracion <<entity>> {
+  - usuario : Usuario?
+  - perfilEstudiante : Estudiante?
+  + HayUsuario : bool
+  + Usuario : Usuario
+  + Rol : Rol
+  + PerfilEstudiante : Estudiante?
+  + IdEstudianteActual : int
+  + Cerrar() : void
+  + ExigirRol(permitidos : Rol[]) : void
+  ~ Establecer(nuevoUsuario : Usuario, perfil : Estudiante?) : void
+}
+class CredencialAcceso <<record>> {
+  + IdUsuario : int
+  + Alias : string
+  + Correo : string
+  + Salt : byte[]?
+  + Hash : byte[]?
+  + Iteraciones : int
+  + Invitacion : byte[]?
+  + Fallos : int
+  + BloqueoHasta : DateTimeOffset?
+  + Version : long
+}
+interface IRepositorioAcceso {
+  + ObtenerAsync(identificador : string) : Task<CredencialAcceso?>
+  + CrearAsync(entrada : CredencialAcceso) : Task<bool>
+  + ActualizarIntentosAsync(anterior : CredencialAcceso, fallos : int, bloqueoHasta : DateTimeOffset?) : Task<bool>
+  + ActivarAsync(anterior : CredencialAcceso, salt : byte[], hash : byte[], iteraciones : int) : Task<bool>
+}
+class Grupo <<entity>> {
+  - idGrupo : int
+  - materia : Materia
+  - codigo : string
+  - periodo : string
+  - idDocente : int
+  - horario : string
+  - idsEstudiantes : FrozenSet<int>
+  + <<create>> Grupo(idGrupo : int, materia : Materia, codigo : string, periodo : string, idDocente : int, horario : string, idsEstudiantes : IEnumerable<int>)
+  + TieneMatriculado(idEstudiante : int) : bool
+  + EstaAsignadoA(idUsuarioDocente : int) : bool
+}
+class Materia <<entity>> {
+  - idMateria : int
+  - codigo : string
+  - nombre : string
+  - creditos : int
+  - activa : bool
+  + <<create>> Materia(idMateria : int, codigo : string, nombre : string, creditos : int, activa : bool)
+  + Desactivar() : void
+}
+class Notificacion <<entity>> {
+  - idNotificacion : int
+  - idEmisor : int?
+  - titulo : string
+  - mensaje : string
+  - tipo : TipoAviso
+  - fechaCreacion : DateTime
+  + <<create>> Notificacion(idEmisor : int?, titulo : string, mensaje : string, tipo : TipoAviso, fechaCreacion : DateTime)
+  + AsignarIdentificador(id : int) : void
+}
+class NotificacionDestinatario <<entity>> {
+  - idNotificacionDestinatario : int
+  - notificacion : Notificacion
+  - idEstudiante : int
+  - estado : EstadoAviso
+  - fechaDisponibilidad : DateTime?
+  - fechaLectura : DateTime?
+  + <<create>> NotificacionDestinatario(idNotificacionDestinatario : int, notificacion : Notificacion, idEstudiante : int, estado : EstadoAviso, fechaDisponibilidad : DateTime?, fechaLectura : DateTime?)
+  + CrearDisponible(notificacion : Notificacion, idEstudiante : int, ahora : DateTime) : NotificacionDestinatario
+  + AsignarIdentificador(id : int) : void
+  + MarcarComoLeida(ahora : DateTime) : void
+}
+class ActividadAcademica <<entity>> {
+  - idActividad : int
+  - idGrupo : int
+  - idDocente : int
+  - titulo : string
+  - descripcion : string
+  - tipo : TipoActividad
+  - fechaEntrega : DateTime
+  - fechaPublicacion : DateTime
+  - fechaActualizacion : DateTime
+  + <<create>> ActividadAcademica(idGrupo : int, idDocente : int, titulo : string, descripcion : string, tipo : TipoActividad, fechaEntrega : DateTime, fechaPublicacion : DateTime)
+  + AsignarIdentificador(id : int) : void
+  + Actualizar(nuevoTitulo : string, nuevaDescripcion : string, nuevoTipo : TipoActividad, nuevaFechaEntrega : DateTime, ahora : DateTime) : void
+  + PerteneceA(idUsuarioDocente : int) : bool
+  + EstaVencida(ahora : DateTime) : bool
+}
+class HabitoEstudio <<entity>> {
+  - idHabito : int
+  - idEstudiante : int
+  - idMateria : int
+  - idActividad : int?
+  - fechaEstudio : DateTime
+  - horaInicio : TimeSpan
+  - horaFin : TimeSpan
+  - temaEstudiado : string
+  - modalidad : string
+  - duracionMinutos : int
+  + {static} Modalidades : IReadOnlyList<string>
+  + <<create>> HabitoEstudio(idEstudiante : int, idMateria : int, idActividad : int?, fechaEstudio : DateTime, horaInicio : TimeSpan, horaFin : TimeSpan, temaEstudiado : string, modalidad : string, hoy : DateTime)
+  + AsignarIdentificador(id : int) : void
+  + EsMismaSesion(otro : HabitoEstudio) : bool
+  + SeSolapaCon(otro : HabitoEstudio) : bool
+  + ValidarHorario(inicio : TimeSpan, fin : TimeSpan) : bool
+  + CalcularDuracion(inicio : TimeSpan, fin : TimeSpan) : int
+}
+class Evaluacion <<entity>> {
+  - idEvaluacion : int
+  - idDocente : int
+  - idGrupo : int
+  - titulo : string
+  - pregunta : string
+  - criterioReferencia : string
+  + <<create>> Evaluacion(idEvaluacion : int, idDocente : int, idGrupo : int, titulo : string, pregunta : string, criterioReferencia : string)
+  + EstaAsignadaA(idUsuarioDocente : int) : bool
+}
+class Respuesta <<entity>> {
+  - idRespuesta : int
+  - idEvaluacion : int
+  - idEstudiante : int
+  - nombreEstudiante : string
+  - contenido : string
+  - fechaEnvio : DateTime
+  - estado : EstadoRespuesta
+  - calificacion : Calificacion
+  + <<create>> Respuesta(idRespuesta : int, idEvaluacion : int, idEstudiante : int, nombreEstudiante : string, contenido : string, fechaEnvio : DateTime, estado : EstadoRespuesta, calificacion : Calificacion)
+  + RegistrarValidacion(estadoFinal : EstadoRespuesta, nuevaCalificacion : Calificacion, modificar : bool) : void
+}
+class Calificacion <<entity>> {
+  - nota : decimal
+  - observacion : string
+  - fechaRegistro : DateTime
+  + <<create>> Calificacion(nota : decimal, observacion : string, fechaRegistro : DateTime)
+}
+class SeguimientoActividad <<entity>> {
+  - idActividad : int
+  - idEstudiante : int
+  - estado : EstadoSeguimiento
+  - fechaActualizacion : DateTime
+  + <<create>> SeguimientoActividad(idActividad : int, idEstudiante : int, estado : EstadoSeguimiento, fecha : DateTime)
+  + CambiarEstado(nuevoEstado : EstadoSeguimiento, ahora : DateTime) : void
+}
+Estudiante "0..1" --> "1" Usuario : es perfil de
+SesionDemostracion "1" --> "0..1" Usuario : mantiene identidad de
+SesionDemostracion "1" --> "0..1" Estudiante : mantiene perfil de
+Grupo "*" --> "1" Materia : imparte
+NotificacionDestinatario "1..*" --> "1" Notificacion : asigna
+NotificacionDestinatario "*" --> "1" Estudiante : recibe
+ActividadAcademica "*" --> "1" Grupo : se publica en
+SeguimientoActividad "*" --> "1" ActividadAcademica : registra avance de
+Respuesta "*" --> "1" Evaluacion : responde a
+Respuesta "1" --> "0..1" Calificacion : se califica con
+HabitoEstudio "*" --> "1" Materia : estudia
+@enduml

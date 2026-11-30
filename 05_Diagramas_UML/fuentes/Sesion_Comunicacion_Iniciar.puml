@@ -1,0 +1,20 @@
+@startuml
+title Comunicación · Inicio de sesión por credenciales
+left to right direction
+actor "Estudiante / Docente" as A
+object ":FrmInicioSesion" as V
+object ":ControladorSesion" as C
+object ":IRepositorioAcceso" as RA
+object ":IRepositorioCatalogo" as RC
+object ":SesionDemostracion" as S
+A -- V : 1 → identifica y escribe clave\n8 ← abre principal o mensaje
+V -- C : 2 → IniciarAsync(identificador, clave)\n7 ← true/false
+C -- C : 3 ⟳ EsClaveValida(clave)
+C -- RA : 4 → ObtenerAsync(identificador)\n6 → ActualizarIntentosAsync(...)
+C -- RC : 5 → ObtenerUsuarioAsync(cuenta.IdUsuario)\n5.1 → ObtenerEstudiantePorUsuarioAsync(...)
+C -- S : 5.2 → Establecer(usuario, perfil)
+legend bottom
+Los mensajes 5.x corresponden a la rama de credenciales válidas.
+Las alternativas siguen las guardas de Sesion_Secuencia_Iniciar.
+endlegend
+@enduml

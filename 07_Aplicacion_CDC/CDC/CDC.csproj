@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Aplicación CDC: Modelo, Vista, Controlador y Datos en un solo proyecto organizado por carpetas. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>CDC</RootNamespace>
+    <AssemblyName>CDC</AssemblyName>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Misma versión que CU-02 y CU-03; se restaura desde la caché local (nuget.config). -->
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CDC.Pruebas" />
+    <EmbeddedResource Include="Datos\Scripts\*.sql" />
+    <None Include="cdc.config.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

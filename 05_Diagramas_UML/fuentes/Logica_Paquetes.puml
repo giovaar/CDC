@@ -1,0 +1,28 @@
+﻿@startuml
+title Vista lógica · Diagrama de paquetes (proyecto CDC)
+' Fuente editable equivalente (la imagen PNG la genera CDC.Documentacion).
+package "Vista" as vista
+package "Estilos" as estilos
+package "CDC (raíz)" as raiz
+package "Controlador" as controlador
+package "Modelo" as modelo
+package "Datos.Contratos" as contratos
+package "Datos.Sql" as sql
+package "Datos.Demo" as demo
+package "Datos" as datos
+package "Protección de acceso" as acceso
+vista ..> controlador : use
+vista ..> acceso : inicia y registra
+vista ..> estilos : use
+vista ..> raiz : use
+raiz ..> controlador : use
+raiz ..> datos : use
+controlador ..> modelo : use
+controlador ..> contratos : use
+acceso ..> modelo : usa
+acceso ..> contratos : usa IRepositorioAcceso
+datos ..> contratos : use
+sql ..> contratos : implementa
+demo ..> contratos : implementa
+contratos ..> modelo : use
+@enduml

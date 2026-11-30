@@ -1,0 +1,44 @@
+﻿@startuml
+title CU-02 · Clases de diseño (b) Controlador, Modelo y Persistencia
+skinparam classAttributeIconSize 0
+class AmbitoAcademico {
+}
+class ControladorNotificaciones <<control>> {
+}
+interface IRepositorioNotificaciones {
+  + ObtenerBandejaAsync(idEstudiante : int) : Task<IReadOnlyList<NotificacionDestinatario>>
+  + ObtenerAsignacionAsync(idNotificacionDestinatario : int) : Task<NotificacionDestinatario>
+  + RegistrarLecturaAsync(asignacion : NotificacionDestinatario) : Task
+  + RegistrarEnvioAsync(notificacion : Notificacion, idsEstudiantes : IReadOnlyCollection<int>, ahora : DateTime) : Task<int>
+  + ObtenerEnviadasAsync(idEmisor : int) : Task<IReadOnlyList<ResumenEnvio>>
+}
+class Notificacion <<entity>> {
+  - idNotificacion : int
+  - idEmisor : int?
+  - titulo : string
+  - mensaje : string
+  - tipo : TipoAviso
+  - fechaCreacion : DateTime
+  + <<create>> Notificacion(idEmisor : int?, titulo : string, mensaje : string, tipo : TipoAviso, fechaCreacion : DateTime)
+  + AsignarIdentificador(id : int) : void
+}
+class NotificacionDestinatario <<entity>> {
+  - idNotificacionDestinatario : int
+  - notificacion : Notificacion
+  - idEstudiante : int
+  - estado : EstadoAviso
+  - fechaDisponibilidad : DateTime?
+  - fechaLectura : DateTime?
+  + <<create>> NotificacionDestinatario(idNotificacionDestinatario : int, notificacion : Notificacion, idEstudiante : int, estado : EstadoAviso, fechaDisponibilidad : DateTime?, fechaLectura : DateTime?)
+  + CrearDisponible(notificacion : Notificacion, idEstudiante : int, ahora : DateTime) : NotificacionDestinatario
+  + AsignarIdentificador(id : int) : void
+  + MarcarComoLeida(ahora : DateTime) : void
+}
+class Estudiante <<entity>> {
+}
+ControladorNotificaciones --> "1" AmbitoAcademico : valida ámbito con
+ControladorNotificaciones ..> Notificacion : <<create>>
+NotificacionDestinatario "1..*" --> "1" Notificacion : asigna
+ControladorNotificaciones --> "1" IRepositorioNotificaciones : persiste mediante
+NotificacionDestinatario "*" --> "1" Estudiante : recibe
+@enduml

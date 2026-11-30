@@ -1,0 +1,23 @@
+@startuml
+title Comunicación · CU-01.2 · Consultar actividades y actualizar el avance propio (Estudiante)
+left to right direction
+actor "Estudiante" as P0
+object ":ModuloActividades" as P1
+object ":ControladorActividades" as P2
+object ":SesionDemostracion" as P3
+object ":AmbitoAcademico" as P4
+object ":IRepositorioActividades" as P5
+object ":SeguimientoActividad" as P6
+P0 -- P1 : 1 → abre Actividades\n7 → elige actividad y estado; clic «Actualizar mi avance»\n16 ← «Su avance se actualizó…»\n18 ← advertencia
+P1 -- P2 : 2 → ObtenerActividadesAsync(idGrupo)\n9 → CambiarMiEstadoAsync(idActividad, nuevoEstado)
+P2 -- P2 : 3 ⟳ ObtenerGruposAsync()
+P2 -- P4 : 4 → ObtenerGruposAsync()\n12 → ExigirGrupoAsync(idGrupo)
+P2 -- P5 : 5 → ObtenerPorGruposAsync(idsGrupos)\n6 → ObtenerSeguimientosEstudianteAsync(idEstudiante)\n11 → ObtenerAsync(idActividad)\n13 → ObtenerSeguimientosEstudianteAsync(idEstudiante)\n15 → ActualizarSeguimientoAsync(seguimiento)
+P1 -- P1 : 8 ⟳ ActualizarAvanceAsync()
+P2 -- P3 : 10 → IdEstudianteActual
+P2 -- P6 : 14 → CambiarEstado(nuevoEstado, ahora)\n17 → CambiarEstado(nuevoEstado, ahora)
+legend bottom
+La numeración indica orden de lectura y las flechas, sentido sobre cada enlace.
+Los mensajes en ramas alternativas se leen según las guardas de CU01_Secuencia_Avance.
+endlegend
+@enduml

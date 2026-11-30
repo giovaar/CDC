@@ -1,0 +1,46 @@
+﻿@startuml
+title CU-04 · Clases de diseño (b) Controlador, Modelo y Persistencia
+skinparam classAttributeIconSize 0
+interface IRepositorioCatalogo {
+}
+class ControladorHabitos <<control>> {
+}
+interface IRepositorioHabitos {
+  + ObtenerPorEstudianteAsync(idEstudiante : int) : Task<IReadOnlyList<HabitoEstudio>>
+  + RegistrarAsync(habito : HabitoEstudio) : Task<int>
+}
+class HabitoEstudio <<entity>> {
+  - idHabito : int
+  - idEstudiante : int
+  - idMateria : int
+  - idActividad : int?
+  - fechaEstudio : DateTime
+  - horaInicio : TimeSpan
+  - horaFin : TimeSpan
+  - temaEstudiado : string
+  - modalidad : string
+  - duracionMinutos : int
+  + {static} Modalidades : IReadOnlyList<string>
+  + <<create>> HabitoEstudio(idEstudiante : int, idMateria : int, idActividad : int?, fechaEstudio : DateTime, horaInicio : TimeSpan, horaFin : TimeSpan, temaEstudiado : string, modalidad : string, hoy : DateTime)
+  + AsignarIdentificador(id : int) : void
+  + EsMismaSesion(otro : HabitoEstudio) : bool
+  + SeSolapaCon(otro : HabitoEstudio) : bool
+  + ValidarHorario(inicio : TimeSpan, fin : TimeSpan) : bool
+  + CalcularDuracion(inicio : TimeSpan, fin : TimeSpan) : int
+}
+class ActividadEstudio <<entity>> {
+  - idActividad : int
+  - idMateria : int
+  - nombre : string
+  + <<create>> ActividadEstudio(idActividad : int, idMateria : int, nombre : string)
+  + PerteneceA(idMateriaConsultada : int) : bool
+}
+class Materia <<entity>> {
+}
+ControladorHabitos --> "1" IRepositorioHabitos : persiste mediante
+ControladorHabitos --> "1" IRepositorioCatalogo : consulta catálogos en
+ControladorHabitos ..> HabitoEstudio : <<create>>
+HabitoEstudio "*" --> "0..1" ActividadEstudio : se relaciona con
+HabitoEstudio "*" --> "1" Materia : estudia
+ActividadEstudio "*" --> "1" Materia : pertenece a
+@enduml

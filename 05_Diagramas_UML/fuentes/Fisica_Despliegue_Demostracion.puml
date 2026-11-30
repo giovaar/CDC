@@ -1,0 +1,13 @@
+﻿@startuml
+title Vista física · Despliegue actual de demostración (un solo equipo)
+' Fuente editable equivalente (la imagen PNG la genera CDC.Documentacion).
+node "PC del estudiante o del aula" as pc
+artifact "CDC.exe" as exe
+artifact "FrmInicioSesion / FrmRegistroEstudiante" as acceso
+node "SQL Server Express LocalDB" as ldb
+artifact "CDC_Demo_Local" as db
+artifact "Modo Memoria" as memoria
+exe -- acceso : credenciales locales
+exe -- ldb : SqlClient · modo predeterminado
+exe -- memoria : respaldo en proceso
+@enduml

@@ -1,0 +1,77 @@
+@startuml
+title Sesión · Clases de diseño
+skinparam classAttributeIconSize 0
+class FrmInicioSesion <<boundary>> {
+  - controlador : ControladorSesion?
+  + <<create>> FrmInicioSesion(controlador : ControladorSesion, persistencia : string)
+  ~ Iniciar_Click(sender : object?, e : EventArgs) : void
+  ~ Registrar_Click(sender : object?, e : EventArgs) : void
+}
+class FrmRegistroEstudiante <<boundary>> {
+  - controlador : ControladorSesion?
+  + <<create>> FrmRegistroEstudiante(controlador : ControladorSesion)
+  ~ Registrar_Click(sender : object?, e : EventArgs) : void
+  ~ Correo : string
+}
+class FrmPrincipal <<boundary>> {
+  + VolverAlAcceso : bool
+  ~ btnCambiarUsuario_Click(sender : object?, e : EventArgs) : void
+}
+class ControladorSesion <<control>> {
+  - catalogo : IRepositorioCatalogo
+  - sesion : SesionDemostracion
+  - acceso : IRepositorioAcceso?
+  - reloj : TimeProvider
+  - permitirSeleccionDemo : bool
+  - demostracionLocal : bool
+  - operaciones : SemaphoreSlim
+  + Sesion : SesionDemostracion
+  + LongitudMinimaClave : int
+  + LongitudMaximaClave : int
+  + EsClaveValida(clave : string) : bool
+  + IniciarAsync(identificador : string, clave : string) : Task<bool>
+  + RegistrarEstudianteAsync(correo : string, invitacion : string, clave : string) : Task<bool>
+  + CerrarAsync() : Task
+  ~ ProvisionarAsync(correo : string, secreto : string, invitacion : bool) : Task<bool>
+  ~ ObtenerUsuariosDemoAsync() : Task<IReadOnlyList<Usuario>>
+  ~ SeleccionarAsync(idUsuario : int) : Task
+}
+class SesionDemostracion <<entity>> {
+  - usuario : Usuario?
+  - perfilEstudiante : Estudiante?
+  + HayUsuario : bool
+  + Usuario : Usuario
+  + Rol : Rol
+  + PerfilEstudiante : Estudiante?
+  + IdEstudianteActual : int
+  + Cerrar() : void
+  + ExigirRol(permitidos : Rol[]) : void
+  ~ Establecer(nuevoUsuario : Usuario, perfil : Estudiante?) : void
+}
+interface IRepositorioAcceso {
+  + ObtenerAsync(identificador : string) : Task<CredencialAcceso?>
+  + CrearAsync(entrada : CredencialAcceso) : Task<bool>
+  + ActualizarIntentosAsync(anterior : CredencialAcceso, fallos : int, bloqueoHasta : DateTimeOffset?) : Task<bool>
+  + ActivarAsync(anterior : CredencialAcceso, salt : byte[], hash : byte[], iteraciones : int) : Task<bool>
+}
+interface IRepositorioCatalogo
+class CredencialAcceso <<record>> {
+  + IdUsuario : int
+  + Alias : string
+  + Correo : string
+  + Salt : byte[]?
+  + Hash : byte[]?
+  + Iteraciones : int
+  + Invitacion : byte[]?
+  + Fallos : int
+  + BloqueoHasta : DateTimeOffset?
+  + Version : long
+}
+FrmInicioSesion ..> ControladorSesion : <<call>>
+FrmRegistroEstudiante ..> ControladorSesion : <<call>>
+FrmPrincipal ..> ControladorSesion : <<call>>
+ControladorSesion --> "1" SesionDemostracion : establece contexto
+ControladorSesion --> "1" IRepositorioAcceso : consulta y activa
+ControladorSesion --> "1" IRepositorioCatalogo : obtiene identidad
+ControladorSesion ..> CredencialAcceso : usa
+@enduml

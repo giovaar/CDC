@@ -1,0 +1,5 @@
+{
+  "_comentario": "Modo de persistencia de CDC: Memoria | LocalDb | AzureSql. Sin credenciales: Azure usa la variable de entorno CDC_SQL_CONEXION.",
+  "modo": "LocalDb",
+  "baseLocal": "CDC_Demo_Local"
+}

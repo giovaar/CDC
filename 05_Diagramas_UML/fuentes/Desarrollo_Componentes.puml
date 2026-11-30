@@ -1,0 +1,32 @@
+﻿@startuml
+title Vista de desarrollo · Diagrama de componentes
+' Fuente editable equivalente (la imagen PNG la genera CDC.Documentacion).
+component "CDC.exe · Vista" as app
+component "Controlador" as ctl
+component "ControladorSesion" as ses
+component "Modelo" as mod
+component "Datos.Sql" as sql
+component "Datos.Demo" as demo
+component "SQL Server" as bd
+component "CDC.Pruebas" as pru
+ctl ..> mod : use
+ses ..> mod : use
+pru ..> app : use
+app ..> ses : requiere
+interface "Controladores (operaciones de CU)" as I_Controladores_(operaciones_de_CU)
+ctl - I_Controladores_(operaciones_de_CU)
+app ..> I_Controladores_(operaciones_de_CU) : requiere
+interface "IRepositorio* (5 contratos)" as I_IRepositorio*_(5_contratos)
+sql - I_IRepositorio*_(5_contratos)
+ctl ..> I_IRepositorio*_(5_contratos) : requiere
+interface "IRepositorio* (5 contratos)" as I_IRepositorio*_(5_contratos)
+demo - I_IRepositorio*_(5_contratos)
+ctl ..> I_IRepositorio*_(5_contratos) : requiere
+interface "TDS / T-SQL" as I_TDS_/_T_SQL
+bd - I_TDS_/_T_SQL
+sql ..> I_TDS_/_T_SQL : requiere
+interface "IRepositorioAcceso" as I_IRepositorioAcceso
+sql - I_IRepositorioAcceso
+demo - I_IRepositorioAcceso
+ses ..> I_IRepositorioAcceso : requiere
+@enduml

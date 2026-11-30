@@ -1,0 +1,20 @@
+@startuml
+title Comunicación · CU-02.2/02.3 · Consultar la bandeja y marcar un aviso como leído (Estudiante)
+left to right direction
+actor "Estudiante" as P0
+object ":ModuloNotificaciones" as P1
+object ":ControladorNotificaciones" as P2
+object ":SesionDemostracion" as P3
+object ":IRepositorioNotificaciones" as P4
+object ":NotificacionDestinatario" as P5
+P0 -- P1 : 1 → abre Notificaciones\n6 → selecciona un aviso\n8 ← detalle del aviso\n9 → clic «Marcar como leída»\n19 ← aviso con estado «Leída»\n21 ← advertencia\n22 ← «Acceso denegado…»\n23 ← advertencia
+P1 -- P1 : 2 ⟳ CargarAsync()\n7 ⟳ MostrarAviso()\n10 ⟳ MarcarLeidaAsync()\n17 ⟳ Filtrar()\n18 ⟳ MostrarAviso()
+P1 -- P2 : 3 → ObtenerBandejaAsync()\n11 → MarcarComoLeidaAsync(idAsignacion)\n16 → ObtenerBandejaAsync()
+P2 -- P3 : 4 → IdEstudianteActual\n12 → IdEstudianteActual
+P2 -- P4 : 5 → ObtenerBandejaAsync(idEstudiante)\n13 → ObtenerAsignacionAsync(idAsignacion)\n15 → RegistrarLecturaAsync(asignacion)
+P2 -- P5 : 14 → MarcarComoLeida(ahora)\n20 → MarcarComoLeida(ahora)
+legend bottom
+La numeración indica orden de lectura y las flechas, sentido sobre cada enlace.
+Los mensajes en ramas alternativas se leen según las guardas de CU02_Secuencia_Bandeja.
+endlegend
+@enduml

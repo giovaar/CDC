@@ -1,0 +1,38 @@
+@startuml
+title Sesión · Clases participantes
+skinparam classAttributeIconSize 0
+actor "Estudiante / Docente" as Actor
+class FrmInicioSesion <<boundary>>
+class FrmRegistroEstudiante <<boundary>>
+class FrmPrincipal <<boundary>>
+class ControladorSesion <<control>> {
+  + IniciarAsync(identificador : string, clave : string) : Task<bool>
+  + RegistrarEstudianteAsync(correo : string, invitacion : string, clave : string) : Task<bool>
+  + CerrarAsync() : Task
+  + EsClaveValida(clave : string) : bool
+}
+class SesionDemostracion <<entity>> {
+  + HayUsuario : bool
+  + Usuario : Usuario
+  + Rol : Rol
+  + IdEstudianteActual : int
+  + Cerrar() : void
+  + ExigirRol(permitidos : Rol[]) : void
+  ~ Establecer(nuevoUsuario : Usuario, perfil : Estudiante?) : void
+}
+class Usuario <<entity>>
+class Estudiante <<entity>>
+interface IRepositorioAcceso
+interface IRepositorioCatalogo
+Actor --> FrmInicioSesion : inicia
+Actor --> FrmRegistroEstudiante : registra
+Actor --> FrmPrincipal : cierra
+FrmInicioSesion ..> ControladorSesion : <<call>>
+FrmRegistroEstudiante ..> ControladorSesion : <<call>>
+FrmPrincipal ..> ControladorSesion : <<call>>
+ControladorSesion --> "1" SesionDemostracion : establece
+ControladorSesion --> "1" IRepositorioAcceso : autentica
+ControladorSesion --> "1" IRepositorioCatalogo : obtiene perfil
+SesionDemostracion "1" --> "0..1" Usuario : mantiene
+SesionDemostracion "1" --> "0..1" Estudiante : mantiene perfil
+@enduml

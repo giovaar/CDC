@@ -1,0 +1,20 @@
+@startuml
+title Sesión · Cierre de sesión
+actor "Estudiante / Docente" as A
+participant ":FrmPrincipal\n<<boundary>>" as V
+participant ":ControladorSesion\n<<control>>" as C
+participant ":SesionDemostracion\n<<entity>>" as S
+participant ":FrmInicioSesion\n<<boundary>>" as I
+A -> V : clic «Cerrar sesión»
+V -> C : CerrarAsync()
+C -> C : operaciones.WaitAsync()
+C -> S : Cerrar()
+S -> S : usuario = null
+S -> S : perfilEstudiante = null
+S -> S : Cambio?.Invoke(...)
+C --> V : Task completada
+V -> V : VolverAlAcceso = true
+V -> V : Close()
+V --> I : volver al acceso
+I --> A : formulario de acceso disponible
+@enduml

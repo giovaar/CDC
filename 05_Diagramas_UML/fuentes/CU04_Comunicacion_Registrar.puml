@@ -1,0 +1,23 @@
+@startuml
+title Comunicación · CU-04.1 · Registrar una sesión de estudio (Estudiante)
+left to right direction
+actor "Estudiante" as P0
+object ":ModuloHabitos" as P1
+object ":ControladorHabitos" as P2
+object ":SesionDemostracion" as P3
+object ":IRepositorioCatalogo" as P4
+object ":HabitoEstudio" as P5
+object ":IRepositorioHabitos" as P6
+P0 -- P1 : 1 → cambia hora inicial o final\n3 → completa materia, tema, modalidad; «Registrar sesión»\n14 ← «Sesión #id registrada: duración calculada»\n16 ← advertencia\n17 ← advertencia
+P1 -- P2 : 2 → CalcularDuracion(inicio, fin)\n5 → RegistrarAsync(idMateria, idActividad, fecha, inicio, fin, tema, modalidad)
+P1 -- P1 : 4 ⟳ RegistrarAsync()
+P2 -- P3 : 6 → IdEstudianteActual
+P2 -- P2 : 7 ⟳ ObtenerMateriasAsync()
+P2 -- P4 : 8 → ObtenerActividadesEstudioAsync(idMateria)
+P2 -- P5 : 9 → «create» HabitoEstudio(..., hoy)\n11 → EsMismaSesion(habito)\n12 → SeSolapaCon(habito)\n15 → «create» HabitoEstudio(...)
+P2 -- P6 : 10 → ObtenerPorEstudianteAsync(idEstudiante)\n13 → RegistrarAsync(habito)
+legend bottom
+La numeración indica orden de lectura y las flechas, sentido sobre cada enlace.
+Los mensajes en ramas alternativas se leen según las guardas de CU04_Secuencia_Registrar.
+endlegend
+@enduml

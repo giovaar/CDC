@@ -1,0 +1,31 @@
+@startuml
+title Sesión · Registro autorizado de estudiante
+actor "Estudiante" as A
+participant ":FrmRegistroEstudiante\n<<boundary>>" as V
+participant ":ControladorSesion\n<<control>>" as C
+participant ":IRepositorioAcceso\n<<contrato>>" as RA
+participant ":IRepositorioCatalogo\n<<contrato>>" as RC
+participant ":ProteccionClaves\n<<entity>>" as PK
+A -> V : correo, invitación y clave
+V -> C : EsClaveValida(clave)
+V -> C : RegistrarEstudianteAsync(correo, invitacion, clave)
+C -> PK : HuellaInvitacion(invitacion)
+PK --> C : byte[]?
+C -> RA : ObtenerAsync(correo normalizado)
+RA --> C : CredencialAcceso?
+alt [cuenta pendiente, perfil activo e invitación coincide]
+  C -> RC : ObtenerUsuarioAsync(cuenta.IdUsuario)
+  RC --> C : Usuario
+  C -> RC : ObtenerEstudiantePorUsuarioAsync(cuenta.IdUsuario)
+  RC --> C : Estudiante
+  C -> PK : Crear(clave)
+  PK --> C : (Salt, Hash)
+  C -> RA : ActivarAsync(cuenta, salt, hash, iteraciones)
+  RA --> C : true
+  C --> V : true
+  V --> A : cuenta activada
+else [datos inválidos o invitación no coincide]
+  C --> V : false
+  V --> A : mensaje de activación
+end
+@enduml

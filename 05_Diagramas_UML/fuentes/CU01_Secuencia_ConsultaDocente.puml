@@ -1,0 +1,33 @@
+@startuml
+title CU-01.2 · Consultar actividades y seguimiento (Docente)
+actor "Docente" as D
+participant ":ModuloActividades\n<<boundary>>" as V
+participant ":ControladorActividades\n<<control>>" as C
+participant ":AmbitoAcademico\n<<control>>" as A
+participant ":IRepositorioActividades\n<<contrato>>" as R
+participant ":IRepositorioCatalogo\n<<contrato>>" as K
+D -> V : consulta actividades
+V -> C : ObtenerActividadesAsync(idGrupo)
+C -> C : ObtenerGruposAsync()
+C -> A : ObtenerGruposAsync()
+A --> C : grupos asignados
+alt [filtro dentro del ámbito o sin filtro]
+C -> R : ObtenerPorGruposAsync(idsGrupos)
+R --> C : actividades
+loop [por actividad]
+C -> R : ObtenerSeguimientosAsync(idActividad)
+R --> C : seguimientos para el total
+end
+C --> V : IReadOnlyList<FilaActividad>
+opt [selecciona una actividad propia]
+D -> V : consulta detalle del seguimiento
+V -> C : ObtenerSeguimientoAsync(idActividad)
+C -> C : ExigirActividadPropiaAsync(idActividad)
+C -> K : ObtenerEstudiantesAsync()
+C -> R : ObtenerSeguimientosAsync(idActividad)
+C --> V : IReadOnlyList<FilaSeguimiento>
+end
+else [grupo fuera del ámbito]
+C --> V : UnauthorizedAccessException
+end
+@enduml

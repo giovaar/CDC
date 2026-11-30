@@ -1,0 +1,37 @@
+﻿@startuml
+title CU-08 · Diagrama de clases de diseño
+skinparam classAttributeIconSize 0
+class ModuloEstadisticas <<boundary>> {
+  - app : ContenedorAplicacion
+  - components : IContainer
+  - (16 controles de interfaz omitidos)
+  + <<create>> ModuloEstadisticas(app : ContenedorAplicacion)
+  + CargarAsync() : Task
+}
+class ControladorEstadisticas <<control>> {
+  - ambito : AmbitoAcademico
+  - habitos : IRepositorioHabitos
+  - catalogo : IRepositorioCatalogo
+  + <<create>> ControladorEstadisticas(ambito : AmbitoAcademico, habitos : IRepositorioHabitos, catalogo : IRepositorioCatalogo)
+  + ObtenerResumenAsync(desde : DateTime, hasta : DateTime) : Task<ResumenEstadisticas>
+}
+class ResumenEstadisticas <<record>> {
+  + Sesiones : int
+  + MinutosTotales : int
+  + PromedioMinutos : decimal
+  + MateriaPrincipal : string
+  + ModalidadFrecuente : string
+  + PorMateria : IReadOnlyList<EstadisticaMateria>
+}
+class EstadisticaMateria <<record>> {
+  + Materia : string
+  + Sesiones : int
+  + Minutos : int
+}
+interface IRepositorioHabitos {
+}
+ModuloEstadisticas ..> ControladorEstadisticas : <<call>>
+ControladorEstadisticas ..> ResumenEstadisticas : <<create>>
+ResumenEstadisticas "1" --> "*" EstadisticaMateria : detalla
+ControladorEstadisticas --> "1" IRepositorioHabitos : lee sesiones de
+@enduml

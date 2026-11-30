@@ -1,0 +1,27 @@
+﻿@startuml
+title CU-01 · Clases participantes (análisis)
+skinparam classAttributeIconSize 0
+class FrmActividad <<boundary>> {
+}
+class ModuloActividades <<boundary>> {
+}
+class AmbitoAcademico {
+}
+class ControladorActividades <<control>> {
+}
+interface IRepositorioActividades {
+}
+class Grupo <<entity>> {
+}
+class ActividadAcademica <<entity>> {
+}
+class SeguimientoActividad <<entity>> {
+}
+ModuloActividades ..> FrmActividad : <<create>>
+ModuloActividades ..> ControladorActividades : <<call>>
+ControladorActividades --> "1" AmbitoAcademico : valida ámbito con
+ControladorActividades ..> ActividadAcademica : <<create>>
+SeguimientoActividad "*" --> "1" ActividadAcademica : registra avance de
+ControladorActividades --> "1" IRepositorioActividades : persiste mediante
+ActividadAcademica "*" --> "1" Grupo : se publica en
+@enduml

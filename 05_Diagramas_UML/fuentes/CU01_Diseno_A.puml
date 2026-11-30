@@ -1,0 +1,61 @@
+﻿@startuml
+title CU-01 · Clases de diseño (a) Vista y Controlador
+skinparam classAttributeIconSize 0
+class FrmActividad <<boundary>> {
+  - guardar : Func<DatosActividad, Task>
+  - components : IContainer
+  - (14 controles de interfaz omitidos)
+  + <<create>> FrmActividad()
+  + <<create>> FrmActividad(grupos : IReadOnlyList<Grupo>, existente : FilaActividad, hoy : DateTime, guardar : Func<DatosActividad, Task>)
+}
+class ModuloActividades <<boundary>> {
+  - app : ContenedorAplicacion
+  - esDocente : bool
+  - cargandoGrupos : bool
+  - components : IContainer
+  - tablaActividadesColFechaEntrega : DataGridViewTextBoxColumn
+  - tablaActividadesColMateria : DataGridViewTextBoxColumn
+  - tablaActividadesColTitulo : DataGridViewTextBoxColumn
+  - tablaActividadesColTipo : DataGridViewTextBoxColumn
+  - tablaActividadesColEstado : DataGridViewTextBoxColumn
+  - tablaSeguimientoColEstudiante : DataGridViewTextBoxColumn
+  - tablaSeguimientoColEstado : DataGridViewTextBoxColumn
+  - tablaSeguimientoColActualizado : DataGridViewTextBoxColumn
+  - (27 controles de interfaz omitidos)
+  + <<create>> ModuloActividades(app : ContenedorAplicacion)
+  + CargarAsync() : Task
+}
+class AmbitoAcademico {
+  - catalogo : IRepositorioCatalogo
+  - sesion : SesionDemostracion
+  + <<create>> AmbitoAcademico(catalogo : IRepositorioCatalogo, sesion : SesionDemostracion)
+  + ObtenerGruposAsync() : Task<IReadOnlyList<Grupo>>
+  + ExigirGrupoAsync(idGrupo : int) : Task<Grupo>
+}
+class ControladorActividades <<control>> {
+  - ambito : AmbitoAcademico
+  - repositorio : IRepositorioActividades
+  - catalogo : IRepositorioCatalogo
+  - reloj : TimeProvider
+  + <<create>> ControladorActividades(ambito : AmbitoAcademico, repositorio : IRepositorioActividades, catalogo : IRepositorioCatalogo, reloj : TimeProvider)
+  + ObtenerGruposAsync() : Task<IReadOnlyList<Grupo>>
+  + ObtenerActividadesAsync(idGrupo : int?) : Task<IReadOnlyList<FilaActividad>>
+  + PublicarAsync(idGrupo : int, titulo : string, descripcion : string, tipo : TipoActividad, fechaEntrega : DateTime) : Task<int>
+  + ActualizarAsync(idActividad : int, titulo : string, descripcion : string, tipo : TipoActividad, fechaEntrega : DateTime) : Task
+  + ObtenerSeguimientoAsync(idActividad : int) : Task<IReadOnlyList<FilaSeguimiento>>
+  + CambiarMiEstadoAsync(idActividad : int, nuevoEstado : EstadoSeguimiento) : Task
+}
+interface IRepositorioActividades {
+  + ObtenerPorGruposAsync(idsGrupos : IReadOnlyCollection<int>) : Task<IReadOnlyList<ActividadAcademica>>
+  + ObtenerAsync(idActividad : int) : Task<ActividadAcademica>
+  + RegistrarAsync(actividad : ActividadAcademica, idsEstudiantes : IReadOnlyCollection<int>) : Task<int>
+  + ActualizarAsync(actividad : ActividadAcademica) : Task
+  + ObtenerSeguimientosAsync(idActividad : int) : Task<IReadOnlyList<SeguimientoActividad>>
+  + ObtenerSeguimientosEstudianteAsync(idEstudiante : int) : Task<IReadOnlyList<SeguimientoActividad>>
+  + ActualizarSeguimientoAsync(seguimiento : SeguimientoActividad) : Task
+}
+ModuloActividades ..> FrmActividad : <<create>>
+ModuloActividades ..> ControladorActividades : <<call>>
+ControladorActividades --> "1" AmbitoAcademico : valida ámbito con
+ControladorActividades --> "1" IRepositorioActividades : persiste mediante
+@enduml

@@ -1,0 +1,27 @@
+﻿@startuml
+title CU-02 · Clases participantes (análisis)
+skinparam classAttributeIconSize 0
+class FrmNuevoAviso <<boundary>> {
+}
+class ModuloNotificaciones <<boundary>> {
+}
+class AmbitoAcademico {
+}
+class ControladorNotificaciones <<control>> {
+}
+interface IRepositorioNotificaciones {
+}
+class Notificacion <<entity>> {
+}
+class NotificacionDestinatario <<entity>> {
+}
+class Estudiante <<entity>> {
+}
+ModuloNotificaciones ..> FrmNuevoAviso : <<create>>
+ModuloNotificaciones ..> ControladorNotificaciones : <<call>>
+ControladorNotificaciones --> "1" AmbitoAcademico : valida ámbito con
+ControladorNotificaciones ..> Notificacion : <<create>>
+NotificacionDestinatario "1..*" --> "1" Notificacion : asigna
+ControladorNotificaciones --> "1" IRepositorioNotificaciones : persiste mediante
+NotificacionDestinatario "*" --> "1" Estudiante : recibe
+@enduml

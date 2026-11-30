@@ -1,0 +1,18 @@
+@startuml
+title Comunicación · CU-02 · Consultar avisos propios enviados (Docente)
+left to right direction
+actor "Docente" as D
+object ":ModuloNotificaciones" as V
+object ":ControladorNotificaciones" as C
+object ":SesionDemostracion" as S
+object ":IRepositorioNotificaciones" as R
+D -- V : 1 → abre Notificaciones\n6 ← avisos enviados y total de lecturas\n7 ← estado vacío
+V -- V : 2 ⟳ CargarAsync()
+C -- V : 3 ← ObtenerEnviadasAsync()
+C -- S : 4 → ExigirRol(Rol.Docente)
+C -- R : 5 → ObtenerEnviadasAsync(idUsuarioDocente)
+legend bottom
+La numeración indica orden de lectura y las flechas, sentido sobre cada enlace.
+Los mensajes en ramas alternativas se leen según las guardas de CU02_Secuencia_Enviadas.
+endlegend
+@enduml

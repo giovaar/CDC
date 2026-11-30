@@ -1,0 +1,26 @@
+@startuml
+title Comunicación · CU-01.1 · Actualizar actividad propia (Docente)
+left to right direction
+actor "Docente" as D
+object ":ModuloActividades" as V
+object ":FrmActividad" as F
+object ":ControladorActividades" as C
+object ":SesionDemostracion" as S
+object ":AmbitoAcademico" as A
+object ":IRepositorioActividades" as R
+object ":ActividadAcademica" as M
+D -- V : 1 → selecciona actividad y abre edición
+V -- V : 2 ⟳ AbrirEditorAsync(existente)
+F -- V : 3 ← «create» FrmActividad(grupos, existente, hoy, guardar)\n5 → guardar(DatosActividad)
+D -- F : 4 → confirma cambios
+C -- V : 6 ← ActualizarAsync(idActividad, titulo, descripcion, tipo, fechaEntrega)
+C -- S : 7 → ExigirRol(Rol.Docente)
+C -- C : 8 ⟳ ExigirActividadPropiaAsync(idActividad)
+C -- R : 9 → ObtenerAsync(idActividad)\n13 → ActualizarAsync(actividad)
+C -- M : 10 → PerteneceA(idUsuarioDocente)\n12 → Actualizar(titulo, descripcion, tipo, fechaEntrega, ahora)
+A -- C : 11 ← ExigirGrupoAsync(idGrupo)
+legend bottom
+La numeración indica orden de lectura y las flechas, sentido sobre cada enlace.
+Los mensajes en ramas alternativas se leen según las guardas de CU01_Secuencia_Actualizar.
+endlegend
+@enduml

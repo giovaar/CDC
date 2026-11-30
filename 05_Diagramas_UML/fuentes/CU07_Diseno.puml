@@ -1,0 +1,37 @@
+﻿@startuml
+title CU-07 · Diagrama de clases de diseño
+skinparam classAttributeIconSize 0
+class ModuloCalendario <<boundary>> {
+  - app : ContenedorAplicacion
+  - eventos : IReadOnlyList<EventoCalendario>
+  - mesCargado : DateTime
+  - components : IContainer
+  - tablaEntregasColFecha : DataGridViewTextBoxColumn
+  - tablaEntregasColMateria : DataGridViewTextBoxColumn
+  - tablaEntregasColTitulo : DataGridViewTextBoxColumn
+  - tablaEntregasColTipo : DataGridViewTextBoxColumn
+  - (15 controles de interfaz omitidos)
+  + <<create>> ModuloCalendario(app : ContenedorAplicacion)
+  + CargarAsync() : Task
+}
+class ControladorCalendario <<control>> {
+  - ambito : AmbitoAcademico
+  - actividades : IRepositorioActividades
+  + <<create>> ControladorCalendario(ambito : AmbitoAcademico, actividades : IRepositorioActividades)
+  + ObtenerEventosAsync(anio : int, mes : int) : Task<IReadOnlyList<EventoCalendario>>
+}
+class EventoCalendario <<record>> {
+  + Fecha : DateTime
+  + Materia : string
+  + Titulo : string
+  + Tipo : TipoActividad
+}
+interface IRepositorioActividades {
+}
+class ActividadAcademica <<entity>> {
+}
+ModuloCalendario ..> ControladorCalendario : <<call>>
+ControladorCalendario ..> EventoCalendario : <<create>>
+ControladorCalendario --> "1" IRepositorioActividades : lee entregas de
+IRepositorioActividades ..> ActividadAcademica : <<use>>
+@enduml

@@ -1,0 +1,49 @@
+﻿@startuml
+title CU-05 · Diagrama de clases de diseño
+skinparam classAttributeIconSize 0
+class ModuloHistorial <<boundary>> {
+  - app : ContenedorAplicacion
+  - cargandoFiltros : bool
+  - components : IContainer
+  - tablaRegistrosColFecha : DataGridViewTextBoxColumn
+  - tablaRegistrosColTipo : DataGridViewTextBoxColumn
+  - tablaRegistrosColMateria : DataGridViewTextBoxColumn
+  - tablaRegistrosColDescripcion : DataGridViewTextBoxColumn
+  - tablaRegistrosColEstado : DataGridViewTextBoxColumn
+  - (21 controles de interfaz omitidos)
+  + <<create>> ModuloHistorial(app : ContenedorAplicacion)
+  + CargarAsync() : Task
+}
+class AmbitoAcademico {
+}
+class ControladorHistorial <<control>> {
+  - ambito : AmbitoAcademico
+  - actividades : IRepositorioActividades
+  - habitos : IRepositorioHabitos
+  - evaluaciones : IRepositorioEvaluaciones
+  - catalogo : IRepositorioCatalogo
+  + <<create>> ControladorHistorial(ambito : AmbitoAcademico, actividades : IRepositorioActividades, habitos : IRepositorioHabitos, evaluaciones : IRepositorioEvaluaciones, catalogo : IRepositorioCatalogo)
+  + ValidarPeriodo(desde : DateTime, hasta : DateTime) : void
+  + ObtenerMateriasAsync() : Task<IReadOnlyList<Materia>>
+  + ConsultarAsync(desde : DateTime, hasta : DateTime, idMateria : int?, estado : EstadoSeguimiento?) : Task<IReadOnlyList<RegistroHistorial>>
+}
+class RegistroHistorial <<record>> {
+  + Fecha : DateTime
+  + Tipo : string
+  + Materia : string
+  + Descripcion : string
+  + Estado : string
+}
+interface IRepositorioActividades {
+}
+interface IRepositorioHabitos {
+}
+interface IRepositorioEvaluaciones {
+}
+ModuloHistorial ..> ControladorHistorial : <<call>>
+ControladorHistorial ..> RegistroHistorial : <<create>>
+ControladorHistorial --> "1" AmbitoAcademico : valida ámbito con
+ControladorHistorial --> "1" IRepositorioActividades : lee actividades de
+ControladorHistorial --> "1" IRepositorioHabitos : lee sesiones de
+ControladorHistorial --> "1" IRepositorioEvaluaciones : lee calificaciones de
+@enduml

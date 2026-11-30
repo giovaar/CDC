@@ -1,0 +1,19 @@
+@startuml
+title Comunicación · Registro autorizado de estudiante
+left to right direction
+actor "Estudiante" as A
+object ":FrmRegistroEstudiante" as V
+object ":ControladorSesion" as C
+object ":ProteccionClaves" as PK
+object ":IRepositorioAcceso" as RA
+object ":IRepositorioCatalogo" as RC
+A -- V : 1 → correo, invitación y clave\n10 ← cuenta activada o mensaje
+V -- C : 2 → EsClaveValida(clave)\n3 → RegistrarEstudianteAsync(correo, invitacion, clave)
+C -- PK : 4 → HuellaInvitacion(invitacion)\n8 → Crear(clave)
+C -- RA : 5 → ObtenerAsync(correo normalizado)\n9 → ActivarAsync(...)
+C -- RC : 6 → ObtenerUsuarioAsync(cuenta.IdUsuario)\n7 → ObtenerEstudiantePorUsuarioAsync(...)
+legend bottom
+La invitación de un solo uso activa un perfil Estudiante autorizado.
+Las alternativas siguen Sesion_Secuencia_Registrar.
+endlegend
+@enduml

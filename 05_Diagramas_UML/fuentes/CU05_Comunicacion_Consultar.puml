@@ -1,0 +1,27 @@
+@startuml
+title Comunicación · CU-05.1 · Consultar el historial de actividades (Estudiante)
+left to right direction
+actor "Estudiante" as P0
+object ":ModuloHistorial" as P1
+object ":ControladorHistorial" as P2
+object ":AmbitoAcademico" as P3
+object ":IRepositorioActividades" as P4
+object ":IRepositorioHabitos" as P5
+object ":IRepositorioEvaluaciones" as P6
+object ":SesionDemostracion" as P7
+object ":IRepositorioCatalogo" as P8
+P0 -- P1 : 1 → período, materia y estado; «Consultar»\n13 ← tabla o estado vacío\n14 ← advertencia
+P1 -- P1 : 2 ⟳ CargarAsync()
+P1 -- P2 : 3 → ConsultarAsync(desde, hasta, idMateria, estado)
+P2 -- P7 : 4 → IdEstudianteActual
+P2 -- P2 : 5 ⟳ ValidarPeriodo(desde, hasta)
+P2 -- P3 : 6 → ObtenerGruposAsync()
+P2 -- P4 : 7 → ObtenerSeguimientosEstudianteAsync(idEstudiante)\n8 → ObtenerPorGruposAsync(idsGrupos)
+P2 -- P8 : 9 → ObtenerMateriasAsync()
+P2 -- P5 : 10 → ObtenerPorEstudianteAsync(idEstudiante)
+P2 -- P6 : 11 → ObtenerRespuestasEstudianteAsync(idEstudiante)\n12 → ObtenerAsync(idEvaluacion)
+legend bottom
+La numeración indica orden de lectura y las flechas, sentido sobre cada enlace.
+Los mensajes en ramas alternativas se leen según las guardas de CU05_Secuencia_Consultar.
+endlegend
+@enduml

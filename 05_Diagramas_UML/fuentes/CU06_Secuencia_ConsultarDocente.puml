@@ -1,0 +1,19 @@
+@startuml
+title CU-06 · Consultar materias académicas (Docente)\nAmpliación implementada, pendiente de aprobación académica (D-21)
+actor "Docente" as P0
+participant ":ModuloMaterias\n<<boundary>>" as P1
+participant ":ControladorMaterias\n<<control>>" as P2
+participant ":IRepositorioCatalogo\n<<contrato>>" as P3
+participant ":AmbitoAcademico\n<<control>>" as P4
+P0 -> P1 : abre «Materias»
+P1 -> P1 : CargarAsync()
+P1 -> P2 : ObtenerMateriasAsync()
+P2 -> P3 : ObtenerUsuariosAsync()
+P3 --> P2 : docentes
+P2 -> P4 : ObtenerGruposAsync()
+P4 -> P3 : ObtenerGruposAsync()
+P3 --> P4 : grupos
+P4 --> P2 : grupos asignados
+P2 --> P1 : FilaMateria[*]
+P1 -> P0 : tabla de materias y grupos
+@enduml

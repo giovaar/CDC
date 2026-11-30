@@ -1,0 +1,21 @@
+﻿@startuml
+title CU-06 · Consultar materias académicas (Estudiante o Docente)
+autoactivate on
+actor "Usuario" as P0
+participant ":ModuloMaterias\n<<Vista>>" as P1
+participant ":ControladorMaterias\n<<Controlador>>" as P2
+participant ":IRepositorioCatalogo\n<<Persistencia (contrato)>>" as P3
+participant ":AmbitoAcademico\n<<Controlador>>" as P4
+autoactivate off
+P0 -> P1 : abre «Materias»
+P1 -> P1 : CargarAsync()
+P1 -> P2 : ObtenerMateriasAsync()
+P2 -> P3 : ObtenerUsuariosAsync()
+P3 --> P2 : docentes
+P2 -> P4 : ObtenerGruposAsync()
+P4 -> P3 : ObtenerGruposAsync()
+P3 --> P4 : grupos
+P4 --> P2 : grupos del ámbito del rol
+P2 --> P1 : FilaMateria[*]
+P1 -> P0 : tabla de materias y grupos
+@enduml

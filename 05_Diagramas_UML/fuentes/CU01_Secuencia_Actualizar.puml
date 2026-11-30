@@ -1,0 +1,34 @@
+@startuml
+title CU-01.1 · Actualizar actividad propia (Docente)
+actor "Docente" as D
+participant ":ModuloActividades\n<<boundary>>" as V
+participant ":FrmActividad\n<<boundary>>" as F
+participant ":ControladorActividades\n<<control>>" as C
+participant ":SesionDemostracion\n<<entity>>" as S
+participant ":AmbitoAcademico\n<<control>>" as A
+participant ":IRepositorioActividades\n<<contrato>>" as R
+participant ":ActividadAcademica\n<<entity>>" as M
+D -> V : selecciona actividad y abre edición
+V -> V : AbrirEditorAsync(existente)
+V -> F : «create» FrmActividad(grupos, existente, hoy, guardar)
+D -> F : confirma cambios
+F -> V : guardar(DatosActividad)
+V -> C : ActualizarAsync(idActividad, titulo, descripcion, tipo, fechaEntrega)
+C -> S : ExigirRol(Rol.Docente)
+C -> C : ExigirActividadPropiaAsync(idActividad)
+C -> R : ObtenerAsync(idActividad)
+R --> C : actividad o null
+opt [actividad existente]
+C -> M : PerteneceA(idUsuarioDocente)
+opt [actividad propia]
+C -> A : ExigirGrupoAsync(idGrupo)
+end
+end
+alt [actividad propia, grupo autorizado y cambios válidos]
+C -> M : Actualizar(titulo, descripcion, tipo, fechaEntrega, ahora)
+C -> R : ActualizarAsync(actividad)
+C --> V : operación completa
+else [actividad ausente, ajena, grupo fuera de ámbito o datos inválidos]
+C --> V : error de validación o de ámbito
+end
+@enduml

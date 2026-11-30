@@ -1,0 +1,19 @@
+@startuml
+title Comunicación · CU-04.2 · Consultar el historial de hábitos (Estudiante)
+left to right direction
+actor "Estudiante" as E
+object ":ModuloHabitos" as V
+object ":ControladorHabitos" as C
+object ":SesionDemostracion" as S
+object ":IRepositorioHabitos" as R
+object ":IRepositorioCatalogo" as K
+E -- V : 1 → abre Hábitos\n7 ← historial cronológico descendente\n8 ← estado vacío
+C -- V : 2 ← ObtenerHistorialAsync()
+C -- S : 3 → IdEstudianteActual
+C -- R : 4 → ObtenerPorEstudianteAsync(idEstudiante)
+C -- K : 5 → ObtenerMateriasAsync()\n6 → ObtenerActividadesEstudioAsync(idMateria)
+legend bottom
+La numeración indica orden de lectura y las flechas, sentido sobre cada enlace.
+Los mensajes en ramas alternativas se leen según las guardas de CU04_Secuencia_Historial.
+endlegend
+@enduml

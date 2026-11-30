@@ -1,0 +1,18 @@
+﻿@startuml
+title CU-08 · Clases participantes (análisis)
+skinparam classAttributeIconSize 0
+class ModuloEstadisticas <<boundary>> {
+}
+class ControladorEstadisticas <<control>> {
+}
+class ResumenEstadisticas <<record>> {
+}
+class EstadisticaMateria <<record>> {
+}
+interface IRepositorioHabitos {
+}
+ModuloEstadisticas ..> ControladorEstadisticas : <<call>>
+ControladorEstadisticas ..> ResumenEstadisticas : <<create>>
+ResumenEstadisticas "1" --> "*" EstadisticaMateria : detalla
+ControladorEstadisticas --> "1" IRepositorioHabitos : lee sesiones de
+@enduml

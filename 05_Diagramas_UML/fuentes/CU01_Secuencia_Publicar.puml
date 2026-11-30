@@ -1,0 +1,40 @@
+﻿@startuml
+title CU-01.1 · Publicar actividad (Docente)
+autoactivate on
+actor "Docente" as P0
+participant ":ModuloActividades\n<<Vista>>" as P1
+participant ":FrmActividad\n<<Vista>>" as P2
+participant ":ControladorActividades\n<<Controlador>>" as P3
+participant ":SesionDemostracion\n<<Modelo>>" as P4
+participant ":AmbitoAcademico\n<<Controlador>>" as P5
+participant ":ActividadAcademica\n<<Modelo>>" as P6
+participant ":IRepositorioActividades\n<<Persistencia (contrato)>>" as P7
+autoactivate off
+P0 -> P1 : clic «+ Nueva actividad»
+P1 -> P1 : AbrirEditorAsync(null)
+P1 -> P3 : ObtenerGruposAsync()
+P3 --> P1 : grupos asignados
+P1 -> P2 : «create» FrmActividad(grupos, null, hoy, guardar)
+P0 -> P2 : captura datos y clic «Publicar actividad»
+P2 -> P1 : guardar(DatosActividad)
+P1 -> P3 : PublicarAsync(idGrupo, titulo, descripcion, tipo, fechaEntrega)
+P3 -> P4 : ExigirRol(Docente)
+P3 -> P5 : ExigirGrupoAsync(idGrupo)
+alt [grupo asignado y datos válidos]
+P5 --> P3 : grupo
+P3 -> P6 : «create» ActividadAcademica(idGrupo, idDocente, titulo, ..., ahora)
+P3 -> P7 : RegistrarAsync(actividad, idsEstudiantes)
+P7 --> P3 : idActividad
+P3 --> P1 : idActividad
+P1 -> P0 : «La actividad se publicó…»
+else [grupo fuera de su ámbito]
+P5 --> P3 : UnauthorizedAccessException
+P3 --> P1 : UnauthorizedAccessException
+P1 -> P0 : «Acceso denegado…»
+else [título vacío o fecha anterior]
+P3 -> P6 : «create» ActividadAcademica(...)
+P6 --> P3 : ArgumentException
+P3 --> P1 : ArgumentException
+P1 -> P0 : advertencia con el campo a corregir
+end
+@enduml

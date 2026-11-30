@@ -1,0 +1,35 @@
+﻿@startuml
+title Vista de escenarios · Diagrama general de casos de uso de CDC
+' Fuente editable equivalente (la imagen PNG la genera CDC.Documentacion).
+rectangle "Campus Digital Companion" as lim
+actor "Estudiante" as est
+actor "Docente" as doc
+usecase "Iniciar sesión" as us
+usecase "Registrar estudiante autorizado" as ur
+usecase "Cerrar sesión" as uc
+usecase "CU-01 Gestionar actividades académicas" as cu01
+usecase "CU-02 Gestionar notificaciones académicas" as cu02
+usecase "CU-03 Revisar y validar respuestas" as cu03
+usecase "CU-04 Registrar hábitos de estudio" as cu04
+usecase "CU-05 Consultar historial de actividades" as cu05
+usecase "CU-06 Consultar materias" as cu06 <<ampliación>>
+usecase "CU-07 Consultar calendario" as cu07 <<ampliación>>
+usecase "CU-08 Consultar estadísticas" as cu08 <<ampliación>>
+est -- us
+doc -- us
+est -- ur
+est -- uc
+doc -- uc
+est -- cu01
+est -- cu02
+est -- cu04
+est -- cu05
+est -- cu06
+est -- cu07
+est -- cu08
+doc -- cu01
+doc -- cu02
+doc -- cu03
+doc -- cu06
+doc -- cu07
+@enduml

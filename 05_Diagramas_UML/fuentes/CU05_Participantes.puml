@@ -1,0 +1,24 @@
+﻿@startuml
+title CU-05 · Clases participantes (análisis)
+skinparam classAttributeIconSize 0
+class ModuloHistorial <<boundary>> {
+}
+class AmbitoAcademico {
+}
+class ControladorHistorial <<control>> {
+}
+class RegistroHistorial <<record>> {
+}
+interface IRepositorioActividades {
+}
+interface IRepositorioHabitos {
+}
+interface IRepositorioEvaluaciones {
+}
+ModuloHistorial ..> ControladorHistorial : <<call>>
+ControladorHistorial ..> RegistroHistorial : <<create>>
+ControladorHistorial --> "1" AmbitoAcademico : valida ámbito con
+ControladorHistorial --> "1" IRepositorioActividades : lee actividades de
+ControladorHistorial --> "1" IRepositorioHabitos : lee sesiones de
+ControladorHistorial --> "1" IRepositorioEvaluaciones : lee calificaciones de
+@enduml

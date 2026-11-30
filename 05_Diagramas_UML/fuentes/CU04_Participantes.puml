@@ -1,0 +1,25 @@
+﻿@startuml
+title CU-04 · Clases participantes (análisis)
+skinparam classAttributeIconSize 0
+class ModuloHabitos <<boundary>> {
+}
+interface IRepositorioCatalogo {
+}
+class ControladorHabitos <<control>> {
+}
+interface IRepositorioHabitos {
+}
+class HabitoEstudio <<entity>> {
+}
+class ActividadEstudio <<entity>> {
+}
+class Materia <<entity>> {
+}
+ModuloHabitos ..> ControladorHabitos : <<call>>
+ControladorHabitos --> "1" IRepositorioHabitos : persiste mediante
+ControladorHabitos --> "1" IRepositorioCatalogo : consulta catálogos en
+ControladorHabitos ..> HabitoEstudio : <<create>>
+HabitoEstudio "*" --> "0..1" ActividadEstudio : se relaciona con
+HabitoEstudio "*" --> "1" Materia : estudia
+ActividadEstudio "*" --> "1" Materia : pertenece a
+@enduml

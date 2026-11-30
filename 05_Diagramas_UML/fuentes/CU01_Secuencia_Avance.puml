@@ -1,0 +1,42 @@
+﻿@startuml
+title CU-01.2 · Consultar actividades y actualizar el avance propio (Estudiante)
+autoactivate on
+actor "Estudiante" as P0
+participant ":ModuloActividades\n<<Vista>>" as P1
+participant ":ControladorActividades\n<<Controlador>>" as P2
+participant ":SesionDemostracion\n<<Modelo>>" as P3
+participant ":AmbitoAcademico\n<<Controlador>>" as P4
+participant ":IRepositorioActividades\n<<Persistencia (contrato)>>" as P5
+participant ":SeguimientoActividad\n<<Modelo>>" as P6
+autoactivate off
+P1 -> P2 : ObtenerActividadesAsync(idGrupo)
+P2 -> P4 : ObtenerGruposAsync()
+P4 --> P2 : grupos matriculados
+P2 -> P5 : ObtenerPorGruposAsync(idsGrupos)
+P5 --> P2 : actividades
+P2 -> P5 : ObtenerSeguimientosEstudianteAsync(idEstudiante)
+P5 --> P2 : seguimientos propios
+P2 --> P1 : FilaActividad[*]
+P0 -> P1 : elige actividad y estado; clic «Actualizar mi avance»
+P1 -> P1 : ActualizarAvanceAsync()
+P1 -> P2 : CambiarMiEstadoAsync(idActividad, nuevoEstado)
+P2 -> P3 : IdEstudianteActual
+P3 --> P2 : idEstudiante
+P2 -> P5 : ObtenerAsync(idActividad)
+P5 --> P2 : actividad
+P2 -> P4 : ExigirGrupoAsync(idGrupo)
+P4 --> P2 : grupo
+P2 -> P5 : ObtenerSeguimientosEstudianteAsync(idEstudiante)
+P5 --> P2 : seguimiento propio
+alt [estado distinto del actual]
+P2 -> P6 : CambiarEstado(nuevoEstado, ahora)
+P2 -> P5 : ActualizarSeguimientoAsync(seguimiento)
+P2 --> P1 : ok
+P1 -> P0 : «Su avance se actualizó…»
+else [mismo estado]
+P2 -> P6 : CambiarEstado(nuevoEstado, ahora)
+P6 --> P2 : InvalidOperationException
+P2 --> P1 : InvalidOperationException
+P1 -> P0 : advertencia
+end
+@enduml

@@ -1,0 +1,23 @@
+﻿@startuml
+title CU-07 · Consultar calendario académico (Estudiante o Docente)
+autoactivate on
+actor "Usuario" as P0
+participant ":ModuloCalendario\n<<Vista>>" as P1
+participant ":ControladorCalendario\n<<Controlador>>" as P2
+participant ":SesionDemostracion\n<<Modelo>>" as P3
+participant ":AmbitoAcademico\n<<Controlador>>" as P4
+participant ":IRepositorioActividades\n<<Persistencia (contrato)>>" as P5
+autoactivate off
+P0 -> P1 : abre «Calendario» o cambia de mes
+P1 -> P1 : CargarMesAsync(mes)
+P1 -> P2 : ObtenerEventosAsync(anio, mes)
+P2 -> P3 : ExigirRol(Estudiante, Docente)
+P2 -> P4 : ObtenerGruposAsync()
+P4 --> P2 : grupos
+P2 -> P5 : ObtenerPorGruposAsync(idsGrupos)
+P5 --> P2 : actividades (CU-01)
+P2 --> P1 : EventoCalendario[*]
+P0 -> P1 : selecciona un día
+P1 -> P1 : MostrarDia(dia)
+P1 -> P0 : entregas del día
+@enduml

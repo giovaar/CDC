@@ -1,0 +1,29 @@
+﻿@startuml
+title CU-08 · Consultar estadísticas de estudio (Estudiante)
+autoactivate on
+actor "Estudiante" as P0
+participant ":ModuloEstadisticas\n<<Vista>>" as P1
+participant ":ControladorEstadisticas\n<<Controlador>>" as P2
+participant ":SesionDemostracion\n<<Modelo>>" as P3
+participant ":ControladorHistorial\n<<Controlador>>" as P4
+participant ":IRepositorioCatalogo\n<<Persistencia (contrato)>>" as P5
+participant ":IRepositorioHabitos\n<<Persistencia (contrato)>>" as P6
+autoactivate off
+P0 -> P1 : elige período; «Actualizar»
+P1 -> P1 : CargarAsync()
+P1 -> P2 : ObtenerResumenAsync(desde, hasta)
+P2 -> P3 : IdEstudianteActual
+P3 --> P2 : idEstudiante
+P2 -> P4 : ValidarPeriodo(desde, hasta)
+P2 -> P5 : ObtenerMateriasAsync()
+P5 --> P2 : materias
+P2 -> P6 : ObtenerPorEstudianteAsync(idEstudiante)
+P6 --> P2 : sesiones (CU-04)
+alt [hay sesiones en el período]
+P2 --> P1 : ResumenEstadisticas
+P1 -> P0 : indicadores y gráfico por materia
+else [sin sesiones]
+P2 --> P1 : resumen vacío
+P1 -> P0 : «No hay sesiones registradas…»
+end
+@enduml

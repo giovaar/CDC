@@ -1,0 +1,35 @@
+﻿@startuml
+title CU-05.1 · Consultar el historial de actividades (Estudiante)
+autoactivate on
+actor "Estudiante" as P0
+participant ":ModuloHistorial\n<<Vista>>" as P1
+participant ":ControladorHistorial\n<<Controlador>>" as P2
+participant ":AmbitoAcademico\n<<Controlador>>" as P3
+participant ":IRepositorioActividades\n<<Persistencia (contrato)>>" as P4
+participant ":IRepositorioHabitos\n<<Persistencia (contrato)>>" as P5
+participant ":IRepositorioEvaluaciones\n<<Persistencia (contrato)>>" as P6
+autoactivate off
+P0 -> P1 : período, materia y estado; «Consultar»
+P1 -> P1 : CargarAsync()
+P1 -> P2 : ConsultarAsync(desde, hasta, idMateria, estado)
+P2 -> P2 : ValidarPeriodo(desde, hasta)
+alt [período válido]
+P2 -> P3 : ObtenerGruposAsync()
+P3 --> P2 : grupos matriculados
+P2 -> P4 : ObtenerSeguimientosEstudianteAsync(idEstudiante)
+P4 --> P2 : seguimientos
+P2 -> P4 : ObtenerPorGruposAsync(idsGrupos)
+P4 --> P2 : actividades
+opt [sin filtro de estado]
+P2 -> P5 : ObtenerPorEstudianteAsync(idEstudiante)
+P5 --> P2 : sesiones
+P2 -> P6 : ObtenerRespuestasEstudianteAsync(idEstudiante)
+P6 --> P2 : calificadas
+end
+P2 --> P1 : RegistroHistorial[*]
+P1 -> P0 : tabla o estado vacío
+else [inicio posterior al fin o más de un año]
+P2 --> P1 : ArgumentException
+P1 -> P0 : advertencia
+end
+@enduml

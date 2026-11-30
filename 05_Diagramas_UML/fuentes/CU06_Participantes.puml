@@ -1,0 +1,18 @@
+﻿@startuml
+title CU-06 · Clases participantes (análisis)
+skinparam classAttributeIconSize 0
+class ModuloMaterias <<boundary>> {
+}
+class ControladorMaterias <<control>> {
+}
+class FilaMateria <<record>> {
+}
+class Grupo <<entity>> {
+}
+class Materia <<entity>> {
+}
+ModuloMaterias ..> ControladorMaterias : <<call>>
+ControladorMaterias ..> FilaMateria : <<create>>
+ControladorMaterias ..> Grupo : <<read>>
+Grupo "*" --> "1" Materia : imparte
+@enduml

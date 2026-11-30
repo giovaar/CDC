@@ -1,0 +1,73 @@
+# Visual Studio, WinForms y .NET
+.vs/
+bin/
+obj/
+TestResults/
+artifacts/
+packages/
+*.user
+*.suo
+*.userosscache
+*.rsuser
+*.pubxml.user
+
+# Python
+.venv*/
+venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
+
+# Bases locales y secretos
+*.mdf
+*.ndf
+*.ldf
+*.bak
+*.bacpac
+*.dacpac
+*.sqlite*
+*.db
+.env
+.env.*
+secrets.json
+credentials.json
+appsettings.Local.json
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+.aws/
+.azure/
+.ssh/
+.codex/
+.agents/
+
+# Temporales y respaldos
+*.log
+*.tmp
+*.temp
+*.swp
+*~
+~$*
+Thumbs.db
+Desktop.ini
+*.zip
+*.7z
+*.rar
+
+# Copias antiguas y originales con configuraciones históricas
+/03_Proyectos_Originales/
+/CDC/
+/CDC.slnx
+/07_Aplicacion_CDC/CDC.slnx
+/07_Aplicacion_CDC/src/
+/07_Aplicacion_CDC/pruebas/
+
+
+# Utilidades locales con rutas de perfiles de Windows
+/04_Documentacion_Final/renderizar_pdf.py
+/04_Documentacion_Final/test_html.py
+/04_Documentacion_Final/test_word.py

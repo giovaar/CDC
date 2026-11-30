@@ -1,0 +1,46 @@
+﻿@startuml
+title CU-03 · Clases de diseño (b) Controlador, Modelo y Persistencia
+skinparam classAttributeIconSize 0
+class ControladorEvaluaciones <<control>> {
+}
+interface IRepositorioEvaluaciones {
+  + ObtenerPorDocenteAsync(idDocente : int) : Task<IReadOnlyList<Evaluacion>>
+  + ObtenerAsync(idEvaluacion : int) : Task<Evaluacion>
+  + ObtenerRespuestasAsync(idEvaluacion : int) : Task<IReadOnlyList<Respuesta>>
+  + ObtenerRespuestaAsync(idRespuesta : int) : Task<Respuesta>
+  + ObtenerRespuestasEstudianteAsync(idEstudiante : int) : Task<IReadOnlyList<Respuesta>>
+  + GuardarValidacionAsync(respuesta : Respuesta) : Task
+}
+class Calificacion <<entity>> {
+  - nota : decimal
+  - observacion : string
+  - fechaRegistro : DateTime
+  + <<create>> Calificacion(nota : decimal, observacion : string, fechaRegistro : DateTime)
+}
+class Respuesta <<entity>> {
+  - idRespuesta : int
+  - idEvaluacion : int
+  - idEstudiante : int
+  - nombreEstudiante : string
+  - contenido : string
+  - fechaEnvio : DateTime
+  - estado : EstadoRespuesta
+  - calificacion : Calificacion
+  + <<create>> Respuesta(idRespuesta : int, idEvaluacion : int, idEstudiante : int, nombreEstudiante : string, contenido : string, fechaEnvio : DateTime, estado : EstadoRespuesta, calificacion : Calificacion)
+  + RegistrarValidacion(estadoFinal : EstadoRespuesta, nuevaCalificacion : Calificacion, modificar : bool) : void
+}
+class Evaluacion <<entity>> {
+  - idEvaluacion : int
+  - idDocente : int
+  - idGrupo : int
+  - titulo : string
+  - pregunta : string
+  - criterioReferencia : string
+  + <<create>> Evaluacion(idEvaluacion : int, idDocente : int, idGrupo : int, titulo : string, pregunta : string, criterioReferencia : string)
+  + EstaAsignadaA(idUsuarioDocente : int) : bool
+}
+ControladorEvaluaciones --> "1" IRepositorioEvaluaciones : persiste mediante
+Respuesta "*" --> "1" Evaluacion : responde a
+Respuesta "1" --> "0..1" Calificacion : se califica con
+ControladorEvaluaciones ..> Calificacion : <<create>>
+@enduml

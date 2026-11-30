@@ -1,0 +1,20 @@
+@startuml
+title CU-02 · Consultar avisos propios enviados (Docente)
+actor "Docente" as D
+participant ":ModuloNotificaciones\n<<boundary>>" as V
+participant ":ControladorNotificaciones\n<<control>>" as C
+participant ":SesionDemostracion\n<<entity>>" as S
+participant ":IRepositorioNotificaciones\n<<contrato>>" as R
+D -> V : abre Notificaciones
+V -> V : CargarAsync()
+V -> C : ObtenerEnviadasAsync()
+C -> S : ExigirRol(Rol.Docente)
+C -> R : ObtenerEnviadasAsync(idUsuarioDocente)
+R --> C : resúmenes de envíos propios
+C --> V : IReadOnlyList<ResumenEnvio>
+alt [existen envíos]
+V -> D : avisos enviados y total de lecturas
+else [sin envíos]
+V -> D : estado vacío
+end
+@enduml
